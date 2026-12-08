@@ -1,0 +1,2344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Home - CPNHS Portal</title>
+    <!-- Prevent theme flash by applying theme immediately -->
+    <script>
+        (function() {
+            const THEME_KEY = 'cpnhs_theme_preference';
+            const DARK_THEME = 'dark';
+            const LIGHT_THEME = 'light';
+            
+            // Get stored theme or system preference
+            let theme = localStorage.getItem(THEME_KEY);
+            
+            if (!theme) {
+                // Check system preference
+                if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    theme = DARK_THEME;
+                } else {
+                    theme = LIGHT_THEME;
+                }
+            }
+            
+            // Apply theme immediately to prevent flash
+            document.documentElement.setAttribute('data-theme', theme);
+            if (document.body) {
+                document.body.setAttribute('data-theme', theme);
+            }
+        })();
+    </script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="assets/theme-styles.css" rel="stylesheet">
+    <link href="theme.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--secondary-bg-light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--primary-text);
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #6AA1E2 0%, #7EAEF2 100%);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .container-main {
+            padding: 30px 20px;
+        }
+
+        .header-section {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            color: var(--primary-text);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .welcome-text h1 {
+            color: var(--primary-text);
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .welcome-text p {
+            color: var(--primary-text-light);
+            font-size: 1rem;
+        }
+
+        .time-display {
+            text-align: right;
+            font-size: 1.2rem;
+            color: #6AA1E2;
+            font-weight: 600;
+        }
+
+        .time-display .date {
+            display: block;
+            color: var(--primary-text-light);
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .profile-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card-item {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 25px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            color: var(--primary-text);
+        }
+
+        .card-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            margin-right: 15px;
+            color: white;
+        }
+
+        .icon-attendance {
+            background: linear-gradient(135deg, #6AA1E2 0%, #7EAEF2 100%);
+        }
+
+        .icon-schedule {
+            background: linear-gradient(135deg, #7EAEF2 0%, #6AA1E2 100%);
+        }
+
+        .card-title {
+            color: var(--primary-text);
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin: 0;
+        }
+
+        .student-list {
+            list-style: none;
+            margin: 0;
+        }
+
+        .student-item {
+            padding: 15px;
+            border-left: 4px solid var(--accent-color);
+            background: var(--hover-bg);
+            margin-bottom: 12px;
+            border-radius: 5px;
+            transition: background 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--primary-text);
+        }
+        
+
+        .student-item.late {
+            border-left-color: #FFB73D;
+        }
+
+        .student-item.absent {
+            border-left-color: #FF6B6B;
+        }
+
+        .student-item:hover {
+            background: var(--hover-bg);
+        }
+
+        .student-name {
+            color: var(--primary-text);
+            font-weight: 600;
+            margin: 0 0 5px 0;
+        }
+
+        .student-id {
+            color: var(--primary-text-light);
+            font-size: 0.85rem;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .badge-late {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .badge-absent {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .schedule-list {
+            list-style: none;
+            margin: 0;
+        }
+
+        .schedule-item {
+            padding: 15px;
+            border-left: 4px solid #6AA1E2;
+            background: #f9f9f9;
+            margin-bottom: 12px;
+            border-radius: 5px;
+            transition: background 0.3s ease;
+        }
+
+        .schedule-item:hover {
+            background: #f0f0f0;
+        }
+
+        .schedule-time {
+            color: #6AA1E2;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .schedule-class {
+            color: #333;
+            font-weight: 600;
+            margin: 5px 0;
+        }
+
+        .schedule-room {
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        .no-data {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+        }
+
+        .btn-logout {
+            background: linear-gradient(135deg, #6AA1E2 0%, #7EAEF2 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 10px 25px;
+        }
+
+        .btn-logout:hover {
+            color: white;
+            opacity: 0.9;
+        }
+
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100px;
+        }
+
+        .loading-spinner {
+            border: 4px solid #ddd;
+            border-top: 4px solid #6AA1E2;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            
+            color: var(--primary-text);
+        }
+
+        .summary-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: #6AA1E2;
+        }
+
+        .summary-label {
+            color: #999;
+            font-size: 0.85rem;
+        }
+
+        .number-late {
+            color: #FFB73D;
+        }
+
+        .number-absent {
+            color: #FF6B6B;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .time-display {
+                width: 100%;
+                text-align: left;
+                margin-top: 15px;
+            }
+
+            .profile-section {
+                width: 100%;
+                margin-top: 15px;
+                align-items: center;
+            }
+
+            .cards-container {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome-text h1 {
+                font-size: 1.6rem;
+            }
+
+            .student-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .status-badge {
+                margin-top: 10px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .navbar {
+                padding: 0.5rem 1rem;
+            }
+
+            .navbar-brand {
+                font-size: 1.2rem;
+            }
+
+            .navbar-toggler {
+                padding: 0.5rem;
+            }
+
+            .nav-link {
+                padding: 0.5rem 0.75rem !important;
+                font-size: 0.9rem;
+            }
+
+            .container-fluid {
+                padding: 0;
+            }
+
+            .header-section {
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+
+            .welcome-text h1 {
+                font-size: 1.3rem;
+                margin-bottom: 5px;
+            }
+
+            .welcome-text p {
+                font-size: 0.9rem;
+            }
+
+            .time-display {
+                font-size: 0.9rem;
+            }
+
+            .time-display .date {
+                font-size: 0.75rem;
+            }
+
+            .cards-container {
+                gap: 12px;
+            }
+
+            .card {
+                padding: 15px;
+                border-radius: 12px;
+            }
+
+            .card-title {
+                font-size: 0.9rem;
+            }
+
+            .card-value {
+                font-size: 1.6rem;
+            }
+
+            .attendance-card {
+                padding: 15px;
+                border-radius: 12px;
+            }
+
+            .attendance-card h3 {
+                font-size: 1.1rem;
+                margin-bottom: 15px;
+            }
+
+            .student-item {
+                padding: 12px;
+                border-radius: 10px;
+                gap: 10px;
+            }
+
+            .student-name {
+                font-size: 0.95rem;
+                font-weight: 600;
+            }
+
+            .student-info {
+                font-size: 0.85rem;
+            }
+
+            .status-badge {
+                padding: 5px 10px;
+                font-size: 0.8rem;
+                border-radius: 6px;
+            }
+
+            .attendance-options {
+                display: flex;
+                gap: 8px;
+            }
+
+            .btn-sm {
+                padding: 6px 10px;
+                font-size: 0.8rem;
+                border-radius: 6px;
+            }
+        }
+
+        /* Section Management Modal Styling */
+        .modal-content {
+            background: var(--card-bg);
+            color: var(--primary-text);
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #6AA1E2 0%, #7EAEF2 100%);
+            color: white;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-header .btn-close {
+            filter: brightness(0) invert(1);
+        }
+
+        .modal-title {
+            color: white;
+            font-weight: 700;
+        }
+
+        .modal-body {
+            background: var(--card-bg);
+        }
+
+        .modal-body h6 {
+            color: var(--primary-text);
+            font-weight: 700;
+        }
+
+        .modal-body .form-label {
+            color: var(--primary-text);
+            font-weight: 600;
+        }
+
+        .modal-body .form-control,
+        .modal-body .form-select {
+            background: var(--hover-bg);
+            color: var(--primary-text);
+            border-color: var(--border-color);
+        }
+
+        .modal-body .form-control::placeholder {
+            color: var(--primary-text-light);
+        }
+
+        .modal-body .form-control:focus,
+        .modal-body .form-select:focus {
+            background: var(--hover-bg);
+            color: var(--primary-text);
+            border-color: #6AA1E2;
+            box-shadow: 0 0 0 0.2rem rgba(106, 161, 226, 0.25);
+        }
+
+        .modal-body .border {
+            border-color: var(--border-color) !important;
+            background: var(--hover-bg) !important;
+        }
+
+        .modal-body table {
+            color: var(--primary-text);
+        }
+
+        .modal-body table thead {
+            background: rgba(106, 161, 226, 0.1);
+            color: var(--primary-text);
+        }
+
+        .modal-body table tbody tr {
+            border-bottom-color: var(--border-color);
+        }
+
+        .modal-body table tbody tr:hover {
+            background: var(--hover-bg);
+        }
+
+        .modal-body .text-muted {
+            color: var(--primary-text-light) !important;
+        }
+
+        .modal-footer {
+            background: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .modal-footer .btn-secondary {
+            background: #6c757d;
+            border-color: #6c757d;
+        }
+
+        .modal-footer .btn-secondary:hover {
+            background: #5a6268;
+            border-color: #545b62;
+        }
+
+        /* Modules Section Styling */
+        .modules-container {
+            display: none;
+        }
+
+        .modules-container.active {
+            display: block;
+        }
+
+        .module-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .module-stat-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            
+            border: 1px solid var(--border-color);
+            color: var(--primary-text);
+        }
+
+        .module-stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #6AA1E2;
+        }
+
+        .module-stat-label {
+            color: var(--primary-text-light);
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+
+        .module-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 5px solid #6AA1E2;
+            border: 1px solid var(--border-color);
+            
+            color: var(--primary-text);
+        }
+
+        .module-card.my-module {
+            border-left: 5px solid #6AA1E2;
+        }
+
+        .module-card.other-module {
+            border-left: 5px solid #7E9CBF;
+        }
+
+        .module-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-right: 8px;
+            margin-bottom: 10px;
+        }
+
+        .badge-lesson {
+            background: #cce5ff;
+            color: #004499;
+        }
+
+        .badge-assignment {
+            background: #ffe8cc;
+            color: #cc6600;
+        }
+
+        .badge-grade {
+            background: #f0d9f5;
+            color: #6b00a8;
+        }
+
+        .badge-announcement {
+            background: #d4f1d4;
+            color: #2d7a2d;
+        }
+
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+
+        .module-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--primary-text);
+        }
+
+        .module-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .module-meta {
+            font-size: 0.9rem;
+            color: var(--primary-text-light);
+            margin-bottom: 10px;
+        }
+
+        .module-description {
+            color: var(--primary-text);
+            font-size: 0.95rem;
+            line-height: 1.4;
+            margin-bottom: 10px;
+        }
+
+        .upload-section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+            
+            color: var(--primary-text);
+        }
+
+        .upload-section h4 {
+            color: var(--primary-text);
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            color: var(--primary-text);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .upload-section .form-control,
+        .upload-section .form-select {
+            background: var(--input-bg);
+            color: var(--input-text);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+
+        .upload-section .form-control:focus,
+        .upload-section .form-select:focus {
+            background: var(--input-bg);
+            color: var(--input-text);
+            border-color: #6AA1E2;
+            box-shadow: 0 0 0 0.2rem rgba(106, 161, 226, 0.25);
+        }
+
+        .modules-section-header {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            
+            color: var(--primary-text);
+        }
+
+        .modules-section-header h1 {
+            color: var(--primary-text);
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .modules-tabs {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        .modules-tab {
+            padding: 8px 16px;
+            border: none;
+            background: transparent;
+            color: var(--primary-text-light);
+            cursor: pointer;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .modules-tab.active {
+            color: #6AA1E2;
+            border-bottom-color: #6AA1E2;
+        }
+
+        .modules-tab:hover {
+            color: var(--primary-text);
+        }
+
+        .modules-list {
+            margin-top: 20px;
+        }
+
+        /* Grades Section Styling */
+        .grades-container {
+            display: none;
+        }
+
+        .grades-container.active {
+            display: block;
+        }
+
+        .grades-section-header {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            
+            color: var(--primary-text);
+        }
+
+        .grades-section-header h1 {
+            color: var(--primary-text);
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .subject-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #6AA1E2 0%, #7EAEF2 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .two-col-layout {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .two-col-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .student-select-section {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .student-card {
+            background: #f8f9fa;
+            border-left: 4px solid #6AA1E2;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 12px;
+        }
+
+        .student-card:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .student-card.active {
+            background: #e7f0ff;
+            border-left-color: #28a745;
+        }
+
+        .card-custom {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            color: var(--primary-text);
+        }
+
+        .form-group-custom {
+            margin-bottom: 15px;
+        }
+
+        .form-group-custom label {
+            font-weight: 600;
+            color: var(--primary-text);
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .form-group-custom input,
+        .form-group-custom textarea {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-size: 0.95rem;
+            background: var(--input-bg);
+            color: var(--input-text);
+            width: 100%;
+        }
+
+        .form-group-custom input:focus,
+        .form-group-custom textarea:focus {
+            border-color: #6AA1E2;
+            box-shadow: 0 0 0 3px rgba(106, 161, 226, 0.15);
+        }
+
+        .form-group-custom textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .grade-input {
+            max-width: 150px;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+            color: white;
+        }
+
+        .btn-clear {
+            background: var(--hover-bg);
+            border: 1px solid var(--border-color);
+            color: var(--primary-text-light);
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-clear:hover {
+            background: var(--border-color);
+            color: var(--primary-text);
+        }
+
+        .no-student-selected {
+            text-align: center;
+            color: var(--primary-text-light);
+            padding: 40px 20px;
+        }
+
+        .no-student-selected i {
+            font-size: 3rem;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+
+        .alert-custom {
+            border-radius: 8px;
+            border-left: 4px solid;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success-custom {
+            background: #d4edda;
+            border-left-color: #28a745;
+            color: #155724;
+        }
+
+        .alert-danger-custom {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+            color: #721c24;
+        }
+
+        .note-label {
+            color: #999;
+            font-size: 0.85rem;
+            font-weight: normal;
+            margin-top: 5px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="teacher_home.html">
+            <img src="assets/cpnhs-logo.png" alt="CPNHS Logo" style="height: 35px; margin-right: 10px; vertical-align: middle;">CPNHS Portal
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#" onclick="showDashboard(); return false;">
+                        <i class="fas fa-home me-1"></i>Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showModulesSection(); return false;">
+                        <i class="fas fa-book me-1"></i>Modules
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showGradesSection(); return false;">
+                        <i class="fas fa-star me-1"></i>Grades & Notes
+                    </a>
+                </li>
+                <li class="nav-item" id="sectionManagementNavItem" style="display: none;">
+                    <a class="nav-link" href="#" onclick="showSectionManagement(); return false;" title="Manage Subject Teachers">
+                        <i class="fas fa-users me-1"></i>Section Management
+                    </a>
+                </li>
+                <li class="nav-item" id="adminNavItem" style="display: none;">
+                    <a class="nav-link" href="admin_panel.php" title="Admin Panel">
+                        <i class="fas fa-shield-alt me-1"></i>Admin Panel
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid container-main">
+    <div id="dashboardContainer" class="dashboard-content">
+        <div class="header-section">
+        <div class="header-content">
+            <div class="welcome-text">
+                <h1>Welcome back, <span id="teacherNameWelcome">Teacher</span>! 👋</h1>
+                <p>Monitor your students' attendance and schedule</p>
+            </div>
+            <div class="time-display">
+                <div id="currentTime">--:--</div>
+                <div class="date" id="currentDate">--/--/----</div>
+            </div>
+            <div class="profile-section">
+                <div style="text-align: center;">
+                    <div id="profilePicturePreview" style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #6AA1E2 0%, #7EAEF2 100%); margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem; overflow: hidden; border: 3px solid rgba(126, 174, 242, 0.3);">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <input type="file" id="profilePictureInput" accept="image/*" style="display: none;">
+                    <button class="btn btn-sm" style="background: #7EAEF2; color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; margin: 3px; font-size: 0.85rem;" onclick="document.getElementById('profilePictureInput').click()" title="Upload profile picture">
+                        <i class="fas fa-camera me-1"></i>Upload
+                    </button>
+                    <button class="btn btn-sm" id="deleteProfilePicBtn" style="background: #dc3545; color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; margin: 3px; font-size: 0.85rem; display: none;" onclick="deleteProfilePicture()" title="Delete profile picture">
+                        <i class="fas fa-trash me-1"></i>Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-cards" id="summaryCards">
+        <div class="summary-card">
+            <div class="summary-number number-late">0</div>
+            <div class="summary-label">Late Students</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-number number-absent">0</div>
+            <div class="summary-label">Absent Students</div>
+        </div>
+    </div>
+
+    <div class="cards-container">
+        <!-- Attendance Issues Card -->
+        <div class="card-item">
+            <div class="card-header">
+                <div class="card-icon icon-attendance">
+                    <i class="fas fa-user-clock"></i>
+                </div>
+                <h3 class="card-title">Attendance Status</h3>
+            </div>
+            <div id="attendanceContent" class="loading">
+                <div class="loading-spinner"></div>
+            </div>
+        </div>
+
+        <!-- Schedule Card -->
+        <div class="card-item">
+            <div class="card-header">
+                <div class="card-icon icon-schedule">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <h3 class="card-title">Today's Schedule</h3>
+            </div>
+            <div id="scheduleContent" class="loading">
+                <div class="loading-spinner"></div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- Modules Section -->
+    <div class="modules-container" id="modulesContainer">
+        <div class="modules-section-header">
+            <h1><i class="fas fa-book me-2"></i>Shared Modules & Resources</h1>
+            <p>Manage and share course materials with your colleagues</p>
+            
+            <div class="modules-tabs">
+                <button class="modules-tab active" onclick="switchModulesTab('my-modules')">
+                    <i class="fas fa-folder me-1"></i>My Modules
+                </button>
+                <button class="modules-tab" onclick="switchModulesTab('shared-modules')">
+                    <i class="fas fa-share me-1"></i>Shared Resources
+                </button>
+            </div>
+        </div>
+
+        <div class="module-stats">
+            <div class="module-stat-card">
+                <div class="module-stat-number" id="myModuleCount">0</div>
+                <div class="module-stat-label">My Modules</div>
+            </div>
+            <div class="module-stat-card">
+                <div class="module-stat-number" id="sharedModuleCount">0</div>
+                <div class="module-stat-label">Shared Resources</div>
+            </div>
+        </div>
+
+        <!-- Upload Module Section -->
+        <div class="upload-section">
+            <h4><i class="fas fa-plus me-2"></i>Add New Module</h4>
+            <form id="moduleUploadForm">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="moduleName">Module Name</label>
+                            <input type="text" class="form-control" id="moduleName" placeholder="e.g., Chapter 5 - Photosynthesis" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="moduleType">Module Type</label>
+                            <select class="form-select" id="moduleType" required>
+                                <option value="">-- Select Type --</option>
+                                <option value="Lesson">Lesson</option>
+                                <option value="Assignment">Assignment</option>
+                                <option value="Quiz">Quiz</option>
+                                <option value="Resource">Resource</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="moduleSubject">Subject</label>
+                            <input type="text" class="form-control" id="moduleSubject" placeholder="e.g., Biology">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="moduleFile">File (Optional)</label>
+                            <input type="file" class="form-control" id="moduleFile">
+                            <small class="text-muted">Max 50MB - PDF, DOC, DOCX, TXT, images, XLS</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="moduleDescription">Description</label>
+                    <textarea class="form-control" id="moduleDescription" rows="3" placeholder="Brief description of the module..."></textarea>
+                </div>
+                <div class="form-group">
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="moduleVisible" checked>
+                        <label class="form-check-label" for="moduleVisible">
+                            Make this module visible to other teachers
+                        </label>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, #6AA1E2 0%, #7EAEF2 100%); border: none; color: white; font-weight: 600;">
+                    <i class="fas fa-upload me-2"></i>Upload Module
+                </button>
+            </form>
+        </div>
+
+        <!-- My Modules Section -->
+        <div id="myModulesTab" class="modules-tab-content">
+            <h3 style="color: var(--primary-text); margin-bottom: 20px;">
+                <i class="fas fa-folder me-2"></i>My Modules
+            </h3>
+            <div id="myModulesList" class="modules-list">
+                <div class="text-center text-muted" style="padding: 40px; color: var(--primary-text-light);">
+                    <i class="fas fa-inbox" style="font-size: 3rem; margin-bottom: 10px; display: block;"></i>
+                    No modules created yet
+                </div>
+            </div>
+        </div>
+
+        <!-- Shared Modules Section -->
+        <div id="sharedModulesTab" class="modules-tab-content" style="display: none;">
+            <h3 style="color: var(--primary-text); margin-bottom: 20px;">
+                <i class="fas fa-share me-2"></i>Shared Resources
+            </h3>
+            <div id="sharedModulesList" class="modules-list">
+                <div class="text-center text-muted" style="padding: 40px; color: var(--primary-text-light);">
+                    <i class="fas fa-inbox" style="font-size: 3rem; margin-bottom: 10px; display: block;"></i>
+                    No shared modules available
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grades & Notes Section -->
+    <div class="grades-container" id="gradesContainer">
+        <div class="grades-section-header">
+            <h1><i class="fas fa-star me-2"></i>Manage Grades & Notes</h1>
+            <p>Add grades and private notes for your students</p>
+            <div id="subjectBadgeContainer"></div>
+        </div>
+
+        <div class="two-col-layout">
+            <!-- Students List -->
+            <div>
+                <div class="card-custom">
+                    <h5 class="mb-3"><i class="fas fa-users me-2"></i>Students</h5>
+                    <div id="studentsList" class="student-select-section">
+                        <div style="text-align: center; color: var(--primary-text-light); padding: 20px;">
+                            <i class="fas fa-spinner fa-spin"></i> Loading students...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grades & Notes Form -->
+            <div>
+                <div class="card-custom">
+                    <div id="noStudentSelected" class="no-student-selected">
+                        <i class="fas fa-arrow-left"></i>
+                        <h5>Select a Student</h5>
+                        <p>Choose a student from the list to manage their grades and notes</p>
+                    </div>
+
+                    <div id="gradeForm" style="display: none;">
+                        <div style="margin-bottom: 20px; padding-bottom: 20px; border-bottom: 2px solid var(--border-color);">
+                            <h5 class="mb-0"><i class="fas fa-user me-2"></i><span id="selectedStudentName"></span></h5>
+                            <small style="color: #999;">ID: <span id="selectedStudentId"></span></small>
+                        </div>
+
+                        <div id="alertContainer"></div>
+
+                        <form id="gradeFormElement">
+                            <div class="form-group-custom">
+                                <label for="gradeInput"><i class="fas fa-percent me-2"></i>Grade (0-100)</label>
+                                <input type="number" id="gradeInput" class="form-control grade-input" 
+                                       min="0" max="100" step="0.1" placeholder="e.g., 85.5">
+                                <small class="note-label">Leave empty if not yet graded</small>
+                            </div>
+
+                            <div class="form-group-custom">
+                                <label for="notesInput"><i class="fas fa-sticky-note me-2"></i>Private Notes</label>
+                                <textarea id="notesInput" class="form-control" 
+                                         placeholder="Add private notes about this student's performance (not visible to student)..."></textarea>
+                                <small class="note-label"><i class="fas fa-lock me-1"></i>These notes are private and only visible to teachers</small>
+                            </div>
+
+                            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                                <button type="button" class="btn-save" onclick="saveGrade()">
+                                    <i class="fas fa-save me-2"></i>Save Grade & Notes
+                                </button>
+                                <button type="button" class="btn-clear" onclick="clearGradeForm()">
+                                    <i class="fas fa-redo me-2"></i>Clear
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer with Logout Button -->
+    <div style="margin-top: 50px; padding: 30px; text-align: center; border-top: 1px solid var(--border-color);">
+        <button class="btn btn-logout" onclick="logout()">
+            <i class="fas fa-sign-out-alt me-2"></i>Logout
+        </button>
+    </div>
+</div>
+
+<!-- Section Management Modal -->
+<div class="modal fade" id="sectionManagementModal" tabindex="-1" aria-labelledby="sectionManagementTitle">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="sectionManagementTitle">
+                    <i class="fas fa-users me-2"></i>Section Management - Subject Teachers
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <!-- Current Assignments -->
+                    <div class="col-md-6">
+                        <h6 class="mb-3"><i class="fas fa-list me-2"></i>Current Subject Teachers</h6>
+                        <div id="assignedSubjectsList" class="border rounded p-3" style="min-height: 250px;">
+                            <p class="text-muted">Loading...</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Assignment Form -->
+                    <div class="col-md-6">
+                        <h6 class="mb-3"><i class="fas fa-plus me-2"></i>Assign Subject Teacher</h6>
+                        <div class="border rounded p-3 mb-3">
+                            <div class="mb-3">
+                                <label class="form-label" for="subjectNameInput">Subject Name</label>
+                                <input type="text" class="form-control" id="subjectNameInput" placeholder="e.g., Mathematics, English">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label" for="subjectTeacherSelect">Select Teacher</label>
+                                <select class="form-select" id="subjectTeacherSelect">
+                                    <option value="">-- Select Teacher --</option>
+                                </select>
+                            </div>
+                            
+                            <button class="btn btn-primary w-100" onclick="assignSubjectTeacher()">
+                                <i class="fas fa-save me-2"></i>Assign Teacher
+                            </button>
+                        </div>
+
+                        <!-- Add Yourself as Subject Teacher -->
+                        <h6 class="mb-3"><i class="fas fa-user-check me-2"></i>Add Yourself as Subject Teacher</h6>
+                        <div class="border rounded p-3" style="background-color: var(--secondary-bg);">
+                            <div class="mb-3">
+                                <label class="form-label" for="advisorSubjectInput">Subject Name</label>
+                                <input type="text" class="form-control" id="advisorSubjectInput" placeholder="e.g., Adviser Period, Homeroom">
+                            </div>
+                            
+                            <button class="btn btn-success w-100" onclick="addAdvisorAsSubjectTeacher()">
+                                <i class="fas fa-plus-circle me-2"></i>Add As Subject Teacher
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Validate session with server (checks for expired/old sessions)
+async function validateServerSession() {
+    try {
+        const response = await fetch('session_check.php?action=validate', {
+            credentials: 'include' // Include cookies
+        });
+        const data = await response.json();
+        
+        console.log('Server session validation:', data);
+        
+        if (!data.valid) {
+            console.log('Server session invalid - redirecting to login');
+            // Clear local storage
+            sessionStorage.clear();
+            return false;
+        }
+        
+        // Session is valid on server - restore sessionStorage if needed
+        if (data.user_info) {
+            const user_info = data.user_info;
+            
+            // Restore user data to sessionStorage
+            if (user_info.user_type === 'teacher') {
+                sessionStorage.setItem('user_type', 'teacher');
+                sessionStorage.setItem('teacher_id', user_info.teacher_id || user_info.user_id);
+                sessionStorage.setItem('teacher_name', user_info.teacher_name || user_info.name);
+                sessionStorage.setItem('teacher_is_admin', user_info.teacher_is_admin || 0);
+                sessionStorage.setItem('teacher_advisor_section', user_info.teacher_advisor_section || '');
+                sessionStorage.setItem('teacher_has_subject_assignment', user_info.teacher_has_subject_assignment || 0);
+                sessionStorage.setItem('user_id', user_info.user_id);
+                sessionStorage.setItem('user_name', user_info.name);
+            } else if (user_info.user_type === 'student') {
+                sessionStorage.setItem('user_type', 'student');
+                sessionStorage.setItem('student_id', user_info.student_id || user_info.user_id);
+                sessionStorage.setItem('student_name', user_info.student_name || user_info.name);
+                sessionStorage.setItem('user_id', user_info.user_id);
+                sessionStorage.setItem('user_name', user_info.name);
+            }
+            
+            console.log('SessionStorage restored from server session');
+        }
+        
+        // Session is valid on server
+        return true;
+    } catch (error) {
+        console.error('Error validating server session:', error);
+        // On error, still allow page to load (might be network issue)
+        return true;
+    }
+}
+
+// Check if user is logged in
+async function checkLogin() {
+    const teacherId = sessionStorage.getItem('teacher_id');
+    const studentId = sessionStorage.getItem('student_id');
+    
+    // If student is logged in, deny teacher access
+    if (studentId && !teacherId) {
+        window.location.href = 'student_home.html';
+        return;
+    }
+    
+    // If sessionStorage is empty, check server session first before redirecting
+    if (!teacherId) {
+        console.log('No teacher ID in sessionStorage, checking server session...');
+        // Validate session on server - if valid, it will restore sessionStorage
+        const isValidOnServer = await validateServerSession();
+        if (!isValidOnServer) {
+            console.log('No valid session on server, redirecting to login');
+            sessionStorage.clear();
+            window.location.href = 'unified_login.html';
+            return;
+        }
+        // Now that sessionStorage is restored, reload the page to continue
+        console.log('Server session restored, reloading page...');
+    } else {
+        // Validate session on server (important for detecting stale sessions after browser refresh)
+        const isValidOnServer = await validateServerSession();
+        if (!isValidOnServer) {
+            return;
+        }
+    }
+    
+    // Check if teacher has admin role
+    const isAdmin = sessionStorage.getItem('teacher_is_admin');
+    if (isAdmin === '1' || isAdmin === 1) {
+        document.getElementById('adminNavItem').style.display = '';
+    }
+    
+    // Check if teacher is a subject teacher or advisor
+    const hasSubjectAssignment = sessionStorage.getItem('teacher_has_subject_assignment');
+    const advisorSection = sessionStorage.getItem('teacher_advisor_section');
+    const isSubjectTeacherOrAdvisor = (hasSubjectAssignment === '1' || hasSubjectAssignment === 1) || (advisorSection && advisorSection !== '');
+    
+    // Show/hide Grades & Notes nav link based on subject teacher status
+    const gradesNavLink = document.querySelector('a[href="#"][onclick*="showGradesSection"]');
+    if (gradesNavLink && !isSubjectTeacherOrAdvisor && !isAdmin) {
+        gradesNavLink.parentElement.style.display = 'none';
+    }
+    
+    // Show Section Management nav item if teacher is an advisor
+    if (advisorSection && advisorSection !== '') {
+        document.getElementById('sectionManagementNavItem').style.display = '';
+    }
+    
+    // Also check via API to ensure we catch all cases
+    checkAdvisorStatus(teacherId);
+    
+    loadTeacherData();
+}
+
+// Load teacher data
+function loadTeacherData() {
+    const teacherId = sessionStorage.getItem('teacher_id');
+    const teacherName = sessionStorage.getItem('teacher_name');
+
+    document.getElementById('teacherNameWelcome').textContent = teacherName || 'Teacher';
+    
+    // Load profile picture
+    loadProfilePicture(teacherId);
+
+    // Load attendance issues
+    loadAttendanceIssues(teacherId);
+
+    // Load today's schedule
+    loadSchedule(teacherId);
+
+    // Update time
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // Refresh attendance every 30 seconds
+    setInterval(() => loadAttendanceIssues(teacherId), 30000);
+}
+
+// Update current time
+function updateTime() {
+    const now = new Date();
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const day = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+    document.getElementById('currentTime').textContent = `${hours}:${minutes}`;
+    document.getElementById('currentDate').textContent = day;
+}
+
+// Load profile picture
+function loadProfilePicture(teacherId) {
+    fetch(`teacher_profile_api.php?action=get&teacher_id=${encodeURIComponent(teacherId)}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.profile_picture) {
+                displayProfilePicture(data.profile_picture);
+            }
+        })
+        .catch(error => console.error('Error loading profile picture:', error));
+}
+
+// Display profile picture in preview
+function displayProfilePicture(profilePicturePath) {
+    const timestamp = new Date().getTime();
+    const picUrl = `${profilePicturePath}?t=${timestamp}`;
+    const preview = document.getElementById('profilePicturePreview');
+    
+    preview.innerHTML = `<img src="${picUrl}" style="width: 100%; height: 100%; object-fit: cover;" alt="Profile Picture">`;
+    document.getElementById('deleteProfilePicBtn').style.display = 'block';
+}
+
+// Handle profile picture file input change
+document.addEventListener('change', function(e) {
+    if (e.target.id === 'profilePictureInput') {
+        const fileInput = e.target;
+        const file = fileInput.files[0];
+        
+        if (!file) return;
+        
+        // Validate file type
+        if (!file.type.startsWith('image/')) {
+            alert('Please select an image file');
+            return;
+        }
+        
+        // Validate file size (5MB)
+        if (file.size > 5 * 1024 * 1024) {
+            alert('File size must be less than 5MB');
+            return;
+        }
+        
+        // Upload the file
+        uploadProfilePicture(file);
+    }
+}, true);
+
+// Upload profile picture
+function uploadProfilePicture(file) {
+    const teacherId = sessionStorage.getItem('teacher_id');
+    const formData = new FormData();
+    formData.append('profile_picture', file);
+    
+    fetch(`teacher_profile_api.php?action=upload`, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            displayProfilePicture(data.profile_picture);
+            alert('Profile picture updated successfully!');
+        } else {
+            alert('Error uploading profile picture: ' + (data.error || 'Unknown error'));
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error uploading profile picture');
+    });
+}
+
+// Delete profile picture
+function deleteProfilePicture() {
+    if (!confirm('Are you sure?')) {
+        return;
+    }
+    
+    const teacherId = sessionStorage.getItem('teacher_id');
+    
+    fetch(`teacher_profile_api.php?action=delete`, {
+        method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('profilePicturePreview').innerHTML = '<i class="fas fa-user"></i>';
+            document.getElementById('deleteProfilePicBtn').style.display = 'none';
+            alert('Profile picture deleted successfully!');
+        } else {
+            alert('Error deleting profile picture: ' + (data.error || 'Unknown error'));
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error deleting profile picture');
+    });
+}
+
+// Load attendance issues (late and absent students)
+async function loadAttendanceIssues(teacherId) {
+    try {
+        const response = await fetch(`get_teacher_data.php?action=attendance&teacher_id=${encodeURIComponent(teacherId)}`);
+        const data = await response.json();
+
+        let lateCount = 0;
+        let absentCount = 0;
+        let html = '';
+
+        if (data.attendance && data.attendance.length > 0) {
+            html = '<ul class="student-list">';
+            
+            data.attendance.forEach(student => {
+                if (student.status === 'Late') {
+                    lateCount++;
+                    html += `
+                        <li class="student-item late">
+                            <div>
+                                <p class="student-name">${student.name}</p>
+                                <p class="student-id">ID: ${student.student_id}</p>
+                            </div>
+                            <span class="status-badge badge-late">
+                                <i class="fas fa-clock me-1"></i>Late
+                            </span>
+                        </li>
+                    `;
+                } else if (student.status === 'Absent') {
+                    absentCount++;
+                    html += `
+                        <li class="student-item absent">
+                            <div>
+                                <p class="student-name">${student.name}</p>
+                                <p class="student-id">ID: ${student.student_id}</p>
+                            </div>
+                            <span class="status-badge badge-absent">
+                                <i class="fas fa-times-circle me-1"></i>Absent
+                            </span>
+                        </li>
+                    `;
+                }
+            });
+
+            html += '</ul>';
+        } else {
+            html = '<div class="no-data"><i class="fas fa-check-circle" style="font-size: 2rem; color: #28a745; margin-bottom: 10px; display: block;"></i>All students are present and on time!</div>';
+        }
+
+        // Update summary cards
+        document.getElementById('summaryCards').innerHTML = `
+            <div class="summary-card">
+                <div class="summary-number number-late">${lateCount}</div>
+                <div class="summary-label">Late Students</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-number number-absent">${absentCount}</div>
+                <div class="summary-label">Absent Students</div>
+            </div>
+        `;
+
+        document.getElementById('attendanceContent').innerHTML = html;
+    } catch (error) {
+        console.error('Error loading attendance:', error);
+        document.getElementById('attendanceContent').innerHTML = '<p style="text-align: center; color: #999;">Unable to load attendance data</p>';
+    }
+}
+
+// Load schedule data
+async function loadSchedule(teacherId) {
+    try {
+        const response = await fetch(`get_teacher_data.php?action=schedule&teacher_id=${encodeURIComponent(teacherId)}`);
+        const data = await response.json();
+
+        let html = '';
+        if (data.schedule && data.schedule.length > 0) {
+            html = '<ul class="schedule-list">';
+            data.schedule.forEach(item => {
+                html += `
+                    <li class="schedule-item">
+                        <div class="schedule-time">${item.start_time} - ${item.end_time}</div>
+                        <div class="schedule-class">${item.subject} - ${item.class_name}</div>
+                        <div class="schedule-room"><i class="fas fa-map-marker-alt me-1"></i>Room ${item.room_number || 'TBA'}</div>
+                    </li>
+                `;
+            });
+            html += '</ul>';
+        } else {
+            html = '<div class="no-data">No classes scheduled for today</div>';
+        }
+
+        document.getElementById('scheduleContent').innerHTML = html;
+    } catch (error) {
+        console.error('Error loading schedule:', error);
+        document.getElementById('scheduleContent').innerHTML = '<p style="text-align: center; color: #999;">Unable to load schedule</p>';
+    }
+}
+
+// Logout function
+async function logout() {
+    try {
+        // Call server to destroy session
+        const response = await fetch('login_api.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: 'action=logout',
+            credentials: 'include' // Include cookies
+        });
+
+        if (!response.ok) {
+            console.error('Logout response status:', response.status);
+        }
+
+        const data = await response.json();
+        console.log('Logout response:', data);
+    } catch (error) {
+        console.error('Logout error:', error);
+    }
+    
+    // Add a small delay to ensure server has processed the logout
+    await new Promise(resolve => setTimeout(resolve, 100));
+    
+    // Clear client-side storage
+    sessionStorage.clear();
+    localStorage.clear();
+    
+    // Redirect to login
+    window.location.href = 'unified_login.html';
+}
+
+// Check if teacher is an advisor
+async function checkAdvisorStatus(teacherId) {
+    try {
+        const response = await fetch(`subject_teacher_api.php?action=get_section_subjects`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: 'action=get_section_subjects'
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Teacher is an advisor, show the section management nav item
+            document.getElementById('sectionManagementNavItem').style.display = 'block';
+        }
+    } catch (error) {
+        console.log('Not an advisor or error checking advisor status');
+    }
+}
+
+// Show section management modal
+function showSectionManagement() {
+    const modal = new bootstrap.Modal(document.getElementById('sectionManagementModal'));
+    loadSectionSubjectTeachers();
+    loadAvailableTeachers();
+    modal.show();
+}
+
+// Load section subject teachers
+async function loadSectionSubjectTeachers() {
+    try {
+        const response = await fetch('subject_teacher_api.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: 'action=get_section_subjects'
+        });
+        
+        const data = await response.json();
+        
+        if (!data.success) {
+            alert('Error: ' + data.message);
+            return;
+        }
+        
+        const subjectsList = document.getElementById('assignedSubjectsList');
+        const subjects = data.data || [];
+        
+        if (subjects.length === 0) {
+            subjectsList.innerHTML = '<p class="text-muted">No subject teachers assigned yet</p>';
+        } else {
+            let html = '<table class="table table-sm table-hover"><thead><tr><th>Subject</th><th>Teacher</th><th>Action</th></tr></thead><tbody>';
+            subjects.forEach(item => {
+                html += `<tr>
+                    <td><strong>${item.subject}</strong></td>
+                    <td>${item.teacher_name || 'Unassigned'}</td>
+                    <td><button class="btn btn-sm btn-danger" onclick="removeSubjectTeacher('${item.subject}')"><i class="fas fa-trash"></i></button></td>
+                </tr>`;
+            });
+            html += '</tbody></table>';
+            subjectsList.innerHTML = html;
+        }
+    } catch (error) {
+        console.error('Error loading section subject teachers:', error);
+    }
+}
+
+// Get available teachers for selection
+async function loadAvailableTeachers() {
+    try {
+        const response = await fetch('subject_teacher_api.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: 'action=get_available_teachers'
+        });
+        
+        const data = await response.json();
+        
+        if (!data.success) {
+            console.error('Error loading teachers:', data.message);
+            return;
+        }
+        
+        const teacherSelect = document.getElementById('subjectTeacherSelect');
+        teacherSelect.innerHTML = '<option value="">-- Select Teacher --</option>';
+        
+        data.data.forEach(teacher => {
+            const option = document.createElement('option');
+            option.value = teacher.teacher_id;
+            option.textContent = `${teacher.name} (${teacher.subject || 'General'})`;
+            teacherSelect.appendChild(option);
+        });
+    } catch (error) {
+        console.error('Error loading available teachers:', error);
+    }
+}
+
+// Assign subject teacher
+async function assignSubjectTeacher() {
+    const subject = document.getElementById('subjectNameInput').value;
+    const teacherId = document.getElementById('subjectTeacherSelect').value;
+    
+    if (!subject || !teacherId) {
+        alert('Please fill in all fields');
+        return;
+    }
+    
+    try {
+        const response = await fetch('subject_teacher_api.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: `action=assign_subject_teacher&subject=${encodeURIComponent(subject)}&teacher_id=${encodeURIComponent(teacherId)}`
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            alert('Subject teacher assigned successfully!');
+            document.getElementById('subjectNameInput').value = '';
+            document.getElementById('subjectTeacherSelect').value = '';
+            loadSectionSubjectTeachers();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    } catch (error) {
+        console.error('Error assigning subject teacher:', error);
+        alert('Error assigning subject teacher');
+    }
+}
+
+// Add advisor as subject teacher
+async function addAdvisorAsSubjectTeacher() {
+    const subject = document.getElementById('advisorSubjectInput').value;
+    
+    if (!subject) {
+        alert('Please enter a subject name');
+        return;
+    }
+    
+    const teacherId = sessionStorage.getItem('teacher_id');
+    
+    if (!teacherId) {
+        alert('Error: Teacher ID not found');
+        return;
+    }
+    
+    try {
+        const response = await fetch('subject_teacher_api.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: `action=assign_subject_teacher&subject=${encodeURIComponent(subject)}&teacher_id=${encodeURIComponent(teacherId)}`
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            alert('You have been added as a subject teacher for ' + subject + '!');
+            document.getElementById('advisorSubjectInput').value = '';
+            loadSectionSubjectTeachers();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    } catch (error) {
+        console.error('Error adding advisor as subject teacher:', error);
+        alert('Error adding yourself as subject teacher');
+    }
+}
+
+// Remove subject teacher
+async function removeSubjectTeacher(subject) {
+    if (!confirm(`Remove ${subject}?`)) return;
+    
+    try {
+        const response = await fetch('subject_teacher_api.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: `action=remove_subject_teacher&subject=${encodeURIComponent(subject)}`
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            alert('Subject teacher removed successfully!');
+            loadSectionSubjectTeachers();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    } catch (error) {
+        console.error('Error removing subject teacher:', error);
+        alert('Error removing subject teacher');
+    }
+}
+
+// Navigate to Modules page
+// Show modules section
+function showModulesSection() {
+    document.getElementById('dashboardContainer').style.display = 'none';
+    document.getElementById('modulesContainer').classList.add('active');
+    document.getElementById('gradesContainer').classList.remove('active');
+    updateNavLinks('modules');
+    loadModules();
+}
+
+// Show dashboard section
+function showDashboard() {
+    document.getElementById('dashboardContainer').style.display = 'block';
+    document.getElementById('modulesContainer').classList.remove('active');
+    document.getElementById('gradesContainer').classList.remove('active');
+    updateNavLinks('dashboard');
+}
+
+// Show Grades & Notes section
+function showGradesSection() {
+    document.getElementById('dashboardContainer').style.display = 'none';
+    document.getElementById('modulesContainer').classList.remove('active');
+    document.getElementById('gradesContainer').classList.add('active');
+    updateNavLinks('grades');
+    loadGradesStudents();
+}
+
+// Update active nav link
+function updateNavLinks(section) {
+    document.querySelectorAll('.navbar .nav-link').forEach(link => {
+        link.classList.remove('active');
+    });
+    
+    const navLinks = document.querySelectorAll('.navbar .nav-link');
+    if (section === 'dashboard') {
+        navLinks[0].classList.add('active');
+    } else if (section === 'modules') {
+        navLinks[1].classList.add('active');
+    } else if (section === 'grades') {
+        navLinks[3].classList.add('active');
+    }
+}
+
+// Switch modules tab
+function switchModulesTab(tab) {
+    // Hide all tabs
+    document.querySelectorAll('.modules-tab-content').forEach(el => {
+        el.style.display = 'none';
+    });
+    
+    // Remove active class from buttons
+    document.querySelectorAll('.modules-tab').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    // Show selected tab
+    if (tab === 'my-modules') {
+        document.getElementById('myModulesTab').style.display = 'block';
+        document.querySelectorAll('.modules-tab')[0].classList.add('active');
+    } else {
+        document.getElementById('sharedModulesTab').style.display = 'block';
+        document.querySelectorAll('.modules-tab')[1].classList.add('active');
+    }
+}
+
+// Load modules
+async function loadModules() {
+    try {
+        const response = await fetch('teacher_modules_api.php?action=get_modules');
+        const data = await response.json();
+        
+        if (!data.success) {
+            console.error('Error loading modules:', data.message);
+            return;
+        }
+        
+        const myModules = data.data.my_modules || [];
+        const otherModules = data.data.other_modules || [];
+        
+        // Update stats
+        document.getElementById('myModuleCount').textContent = myModules.length;
+        document.getElementById('sharedModuleCount').textContent = otherModules.length;
+        
+        // Render my modules
+        const myModulesList = document.getElementById('myModulesList');
+        if (myModules.length > 0) {
+            myModulesList.innerHTML = myModules.map(module => createModuleCard(module, true)).join('');
+        } else {
+            myModulesList.innerHTML = '<div class="text-center text-muted" style="padding: 40px; color: var(--primary-text-light);"><i class="fas fa-inbox" style="font-size: 3rem; margin-bottom: 10px; display: block;"></i>No modules created yet</div>';
+        }
+        
+        // Render shared modules
+        const sharedModulesList = document.getElementById('sharedModulesList');
+        if (otherModules.length > 0) {
+            sharedModulesList.innerHTML = otherModules.map(module => createModuleCard(module, false)).join('');
+        } else {
+            sharedModulesList.innerHTML = '<div class="text-center text-muted" style="padding: 40px; color: var(--primary-text-light);"><i class="fas fa-inbox" style="font-size: 3rem; margin-bottom: 10px; display: block;"></i>No shared modules available</div>';
+        }
+    } catch (error) {
+        console.error('Error loading modules:', error);
+    }
+}
+
+// Create module card HTML
+function createModuleCard(module, isMyModule) {
+    const typeBadgeClass = {
+        'Lesson': 'badge-lesson',
+        'Assignment': 'badge-assignment',
+        'Quiz': 'badge-grade',
+        'Resource': 'badge-announcement'
+    }[module.module_type] || 'badge-lesson';
+    
+    const fileSize = module.file_size ? formatFileSize(module.file_size) : '';
+    const uploadDate = new Date(module.upload_date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    
+    let card = `
+        <div class="module-card ${isMyModule ? 'my-module' : 'other-module'}">
+            <div class="module-header">
+                <div>
+                    <span class="module-badge ${typeBadgeClass}">${module.module_type}</span>
+                    <div class="module-title">${module.module_name}</div>
+                </div>
+                <div class="module-actions">
+    `;
+    
+    if (isMyModule) {
+        const visibilityIcon = module.is_visible ? 'fa-eye' : 'fa-eye-slash';
+        const visibilityTitle = module.is_visible ? 'Hide from others' : 'Show to others';
+        card += `
+            <button class="btn btn-sm btn-outline-secondary" onclick="toggleModuleVisibility(${module.id}, ${module.is_visible})" title="${visibilityTitle}">
+                <i class="fas ${visibilityIcon}"></i>
+            </button>
+            <button class="btn btn-sm btn-outline-danger" onclick="deleteModule(${module.id})" title="Delete">
+                <i class="fas fa-trash"></i>
+            </button>
+        `;
+    }
+    
+    card += `
+                </div>
+            </div>
+            <div class="module-meta">
+                <i class="fas fa-user me-1"></i>${module.teacher_name || 'Unknown'}
+                <i class="fas fa-calendar me-1 ms-3"></i>${uploadDate}
+                ${fileSize ? '<i class="fas fa-file me-1 ms-3"></i>' + fileSize : ''}
+            </div>
+            ${module.description ? '<div class="module-description">' + module.description + '</div>' : ''}
+            ${module.file_path ? `<div style="margin-top: 10px;"><a href="${module.file_path}" target="_blank" class="btn btn-sm btn-primary" style="background: linear-gradient(135deg, #6AA1E2 0%, #7EAEF2 100%); border: none; color: white;"><i class="fas fa-download me-1"></i>Download</a></div>` : ''}
+        </div>
+    `;
+    
+    return card;
+}
+
+// Format file size
+function formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+}
+
+// Handle module form submission
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('moduleUploadForm');
+    if (form) {
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            formData.append('action', 'add_module');
+            formData.append('module_name', document.getElementById('moduleName').value);
+            formData.append('module_type', document.getElementById('moduleType').value);
+            formData.append('subject', document.getElementById('moduleSubject').value);
+            formData.append('description', document.getElementById('moduleDescription').value);
+            formData.append('is_visible', document.getElementById('moduleVisible').checked ? 1 : 0);
+            
+            const fileInput = document.getElementById('moduleFile');
+            if (fileInput.files.length > 0) {
+                formData.append('module_file', fileInput.files[0]);
+            }
+            
+            try {
+                const response = await fetch('teacher_modules_api.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Module uploaded successfully!');
+                    form.reset();
+                    loadModules();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error uploading module:', error);
+                alert('Error uploading module');
+            }
+        });
+    }
+});
+
+// Toggle module visibility
+async function toggleModuleVisibility(moduleId, currentVisibility) {
+    try {
+        const formData = new FormData();
+        formData.append('action', 'toggle_visibility');
+        formData.append('module_id', moduleId);
+        
+        const response = await fetch('teacher_modules_api.php', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            loadModules();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    } catch (error) {
+        console.error('Error toggling visibility:', error);
+        alert('Error toggling visibility');
+    }
+}
+
+// Delete module
+async function deleteModule(moduleId) {
+    if (!confirm('Are you sure you want to delete this module?')) return;
+    
+    try {
+        const formData = new FormData();
+        formData.append('action', 'delete_module');
+        formData.append('module_id', moduleId);
+        
+        const response = await fetch('teacher_modules_api.php', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            alert('Module deleted successfully!');
+            loadModules();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    } catch (error) {
+        console.error('Error deleting module:', error);
+        alert('Error deleting module');
+    }
+}
+
+function goToModules() {
+    const teacherId = sessionStorage.getItem('teacher_id');
+    if (teacherId) {
+        window.location.href = 'teacher_modules.php?teacher_id=' + encodeURIComponent(teacherId);
+    } else {
+        window.location.href = 'unified_login.html';
+    }
+}
+
+// Grades & Notes Functions
+let gradesTeacherId = null;
+let gradesStudentData = [];
+let selectedGradeStudentId = null;
+let selectedGradeStudentName = null;
+
+async function loadGradesStudents() {
+    const teacherId = sessionStorage.getItem('teacher_id');
+    gradesTeacherId = teacherId;
+    
+    try {
+        const response = await fetch(`grades_api.php?action=get_students&teacher_id=${encodeURIComponent(teacherId)}`);
+        const data = await response.json();
+        
+        if (data.success && data.students) {
+            gradesStudentData = data.students;
+            
+            // Get teacher subject for badge
+            const teacherSubject = sessionStorage.getItem('teacher_subject') || data.subject || 'All Subjects';
+            
+            const badgeHtml = `<div class="subject-badge"><i class="fas fa-book me-2"></i>${teacherSubject}</div>`;
+            document.getElementById('subjectBadgeContainer').innerHTML = badgeHtml;
+            
+            renderGradesStudentsList(gradesStudentData);
+        } else {
+            document.getElementById('studentsList').innerHTML = '<p style="text-align: center; color: var(--primary-text-light);">No students found or you are not an advisor or subject teacher.</p>';
+        }
+    } catch (error) {
+        console.error('Error loading students:', error);
+        document.getElementById('studentsList').innerHTML = '<p style="text-align: center; color: var(--primary-text-light);">Error loading students</p>';
+    }
+}
+
+function renderGradesStudentsList(students) {
+    let html = '';
+    if (students.length === 0) {
+        html = '<p style="text-align: center; color: var(--primary-text-light);">No students assigned</p>';
+    } else {
+        students.forEach(student => {
+            html += `
+            <div class="student-card" onclick="selectGradeStudent(this, '${student.student_id}', '${student.name}')">
+                <div style="font-weight: 600; color: #333;">
+                    <i class="fas fa-user-circle me-2"></i>${student.name}
+                </div>
+                <div style="font-size: 0.85rem; color: #999; margin-top: 5px;">
+                    ID: ${student.student_id}
+                    ${student.section ? `<span class="badge bg-info" style="margin-left: 8px;">Section ${student.section}</span>` : ''}
+                </div>
+            </div>
+            `;
+        });
+    }
+    document.getElementById('studentsList').innerHTML = html;
+}
+
+function selectGradeStudent(element, studentId, studentName) {
+    document.querySelectorAll('.student-card').forEach(el => el.classList.remove('active'));
+    element.classList.add('active');
+    
+    selectedGradeStudentId = studentId;
+    selectedGradeStudentName = studentName;
+    
+    document.getElementById('noStudentSelected').style.display = 'none';
+    document.getElementById('gradeForm').style.display = 'block';
+    document.getElementById('selectedStudentName').textContent = studentName;
+    document.getElementById('selectedStudentId').textContent = studentId;
+    
+    loadStudentGradesData();
+    clearGradeForm();
+}
+
+function loadStudentGradesData() {
+    fetch(`grades_api.php?action=get_student_grades&teacher_id=${gradesTeacherId}&student_id=${selectedGradeStudentId}`)
+        .then(res => res.json())
+        .then(data => {
+            if (data.grades && data.grades.length > 0) {
+                const grade = data.grades[0];
+                document.getElementById('gradeInput').value = grade.grade || '';
+                document.getElementById('notesInput').value = grade.notes || '';
+            } else {
+                clearGradeForm();
+            }
+        })
+        .catch(err => console.error('Error loading grades:', err));
+}
+
+function saveGrade() {
+    const grade = document.getElementById('gradeInput').value;
+    const notes = document.getElementById('notesInput').value;
+    
+    if (!selectedGradeStudentId) {
+        showGradeAlert('Please select a student', 'danger');
+        return;
+    }
+    
+    if (grade && (isNaN(grade) || grade < 0 || grade > 100)) {
+        showGradeAlert('Grade must be a number between 0 and 100', 'danger');
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('action', 'save_grade');
+    formData.append('teacher_id', gradesTeacherId);
+    formData.append('student_id', selectedGradeStudentId);
+    formData.append('subject', document.getElementById('subjectBadgeContainer').textContent.replace(/[\s\n]/g, ''));
+    
+    if (grade) {
+        formData.append('grade', parseFloat(grade));
+    } else {
+        formData.append('grade', '');
+    }
+    formData.append('notes', notes);
+    
+    fetch('grades_api.php', { method: 'POST', body: formData })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                showGradeAlert('Grade and notes saved successfully!', 'success');
+                loadStudentGradesData();
+            } else {
+                showGradeAlert('Error: ' + (data.message || data.error || 'Unknown error'), 'danger');
+            }
+        })
+        .catch(err => {
+            console.error('Fetch error:', err);
+            showGradeAlert('Error saving grade: ' + err.message, 'danger');
+        });
+}
+
+function clearGradeForm() {
+    document.getElementById('gradeInput').value = '';
+    document.getElementById('notesInput').value = '';
+    document.getElementById('alertContainer').innerHTML = '';
+}
+
+function showGradeAlert(message, type) {
+    const alertClass = type === 'success' ? 'alert-success-custom' : 'alert-danger-custom';
+    const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+    const html = `
+        <div class="alert-custom ${alertClass}">
+            <i class="fas ${icon} me-2"></i>${message}
+        </div>
+    `;
+    document.getElementById('alertContainer').innerHTML = html;
+    
+    if (type === 'success') {
+        setTimeout(() => {
+            document.getElementById('alertContainer').innerHTML = '';
+        }, 3000);
+    }
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', checkLogin);
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="theme.js"></script>
+</body>
+</html>

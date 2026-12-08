@@ -1,0 +1,2620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Home - CPNHS Portal</title>
+    <!-- Prevent theme flash by applying theme immediately -->
+    <script>
+        (function() {
+            const THEME_KEY = 'cpnhs_theme_preference';
+            const DARK_THEME = 'dark';
+            const LIGHT_THEME = 'light';
+            
+            // Get stored theme or system preference
+            let theme = localStorage.getItem(THEME_KEY);
+            
+            if (!theme) {
+                // Check system preference
+                if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    theme = DARK_THEME;
+                } else {
+                    theme = LIGHT_THEME;
+                }
+            }
+            
+            // Apply theme immediately to prevent flash
+            document.documentElement.setAttribute('data-theme', theme);
+            if (document.body) {
+                document.body.setAttribute('data-theme', theme);
+            }
+        })();
+    </script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="assets/theme-styles.css" rel="stylesheet">
+    <link href="theme.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--secondary-bg-light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            color: var(--primary-text);
+        }
+
+        /* Top Navbar */
+        .navbar {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            padding: 15px 20px;
+            flex-shrink: 0;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: white !important;
+            text-decoration: none;
+        }
+
+        .navbar-text {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            border-right: 1px solid var(--border-color);
+            overflow-y: auto;
+            position: fixed;
+            left: 0;
+            top: 80px;
+            bottom: 0;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.3);
+            margin: 0;
+            padding: 0;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            color: white;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            margin: 0;
+            margin-left: -0;
+            margin-right: -0;
+        }
+
+        .student-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .student-avatar {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .student-name {
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 20px 0;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .sidebar-menu-item {
+            border: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-menu-link {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            color: var(--primary-text-light);
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+            font-weight: 500;
+        }
+
+        .sidebar-menu-link:hover {
+            border-left-color: #6AA1E2;
+        }
+
+        .sidebar-menu-link.active {
+            border-left-color: #6AA1E2;
+            font-weight: 700;
+        }
+
+        .sidebar-menu-icon {
+            width: 25px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .sidebar-divider {
+            margin: 15px 0;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .sidebar-section-title {
+            padding: 15px 20px 5px;
+            color: var(--primary-text-light);
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid #2A2D38;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            padding: 30px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .header-section {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            margin-left: -30px;
+            margin-right: -30px;
+            padding-left: 60px;
+            padding-right: 60px;
+            border-radius: 0;
+            color: var(--primary-text);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .welcome-text h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: var(--primary-text);
+        }
+
+        .welcome-text p {
+            color: var(--primary-text-light);
+            font-size: 1rem;
+        }
+
+        .time-display {
+            text-align: right;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .time-display-icon {
+            font-size: 1.8rem;
+        }
+
+        .time-display-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        #currentTime {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .time-display .date {
+            display: block;
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card-item {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 25px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            color: var(--primary-text);
+        }
+
+        .card-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            margin-right: 15px;
+            color: white;
+        }
+
+        .icon-attendance {
+            background: linear-gradient(135deg, #6AA1E2 0%, #7EAEF2 50%, #7EAEF2 100%);
+        }
+
+        .icon-schedule {
+            background: linear-gradient(135deg, #7EAEF2 0%, #6AA1E2 100%);
+        }
+
+        .icon-stats {
+            background: linear-gradient(135deg, #6AA1E2 0%, #7EAEF2 100%);
+        }
+
+        .icon-grades {
+            background: linear-gradient(135deg, #ffa500 0%, #ff8c00 100%);
+        }
+
+        .card-title {
+            color: var(--primary-text);
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin: 0;
+        }
+
+        /* Lists and Items */
+        .grades-list, .schedule-list, .subjects-list {
+            list-style: none;
+            margin: 0;
+        }
+
+        .grade-item, .schedule-item, .subject-item {
+            padding: 12px;
+            border-left: 4px solid var(--accent-color-light);
+            background: var(--hover-bg);
+            margin-bottom: 10px;
+            border-radius: 5px;
+            transition: background 0.3s ease;
+            color: var(--primary-text);
+        }
+
+        .schedule-item {
+            border-left-color: #7EAEF2;
+        }
+
+        .subject-item {
+            border-left-color: #6AA1E2;
+        }
+
+        .grade-item:hover, .schedule-item:hover, .subject-item:hover {
+            background: var(--hover-bg) !important;
+        }
+
+        .grade-subject, .schedule-class, .subject-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .teacher-profile-picture {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 10px;
+            border: 2px solid #6AA1E2;
+            display: block;
+        }
+
+        .grade-teacher, .schedule-room, .subject-teacher {
+            color: var(--primary-text-light);
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+        }
+
+        .grade-value {
+            display: inline-block;
+            background: linear-gradient(135deg, #ffa500 0%, #ff6347 100%);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .schedule-time {
+            color: #7EAEF2;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .no-data {
+            text-align: center;
+            color: #999;
+            padding: 30px 20px;
+        }
+
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 20px;
+            perspective: 1200px;
+        }
+
+        .schedule-slot {
+            background: linear-gradient(135deg, #6AA1E2 0%, #7EAEF2 50%, #7EAEF2 100%);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            border: none;
+            color: white;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.320, 1);
+            box-shadow: 0 10px 30px rgba(106, 161, 226, 0.3);
+            transform-style: preserve-3d;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .schedule-slot::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0));
+            border-radius: 16px;
+            z-index: 1;
+        }
+
+        .schedule-slot > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        .schedule-slot:hover {
+            transform: rotateX(8deg) rotateY(8deg) translateZ(20px) translateY(-8px);
+            box-shadow: 0 20px 50px rgba(106, 161, 226, 0.4);
+        }
+
+        /* Period 1 - Blue */
+        .schedule-slot:nth-child(1) {
+            background: linear-gradient(135deg, #6AA1E2 0%, #7EAEF2 50%, #7EAEF2 100%);
+        }
+
+        .schedule-slot:nth-child(1):hover {
+            box-shadow: 0 20px 50px rgba(106, 161, 226, 0.4);
+        }
+
+        /* Period 2 - Teal */
+        .schedule-slot:nth-child(2) {
+            background: linear-gradient(135deg, #7EAEF2 0%, #6AA1E2 100%);
+        }
+
+        .schedule-slot:nth-child(2):hover {
+            box-shadow: 0 20px 50px rgba(126, 174, 242, 0.4);
+        }
+
+        /* Recess - Orange */
+        .schedule-slot:nth-child(3),
+        .schedule-slot.recess {
+            background: linear-gradient(135deg, #ff9800 0%, #ff6f00 100%);
+        }
+
+        .schedule-slot:nth-child(3):hover,
+        .schedule-slot.recess:hover {
+            box-shadow: 0 20px 50px rgba(255, 152, 0, 0.4);
+        }
+
+        /* Period 3 - Green */
+        .schedule-slot:nth-child(4) {
+            background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+        }
+
+        .schedule-slot:nth-child(4):hover {
+            box-shadow: 0 20px 50px rgba(76, 175, 80, 0.4);
+        }
+
+        /* Period 4 - Pink */
+        .schedule-slot:nth-child(5) {
+            background: linear-gradient(135deg, #e91e63 0%, #c2185b 100%);
+        }
+
+        .schedule-slot:nth-child(5):hover {
+            box-shadow: 0 20px 50px rgba(233, 30, 99, 0.4);
+        }
+
+        /* Lunch - Yellow */
+        .schedule-slot:nth-child(6),
+        .schedule-slot.lunch {
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+        }
+
+        .schedule-slot:nth-child(6):hover,
+        .schedule-slot.lunch:hover {
+            box-shadow: 0 20px 50px rgba(255, 193, 7, 0.4);
+        }
+
+        /* Period 5 - Red */
+        .schedule-slot:nth-child(7) {
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+        }
+
+        .schedule-slot:nth-child(7):hover {
+            box-shadow: 0 20px 50px rgba(244, 67, 54, 0.4);
+        }
+
+        /* Period 6 - Indigo */
+        .schedule-slot:nth-child(8) {
+            background: linear-gradient(135deg, #3f51b5 0%, #283593 100%);
+        }
+
+        .schedule-slot:nth-child(8):hover {
+            box-shadow: 0 20px 50px rgba(63, 81, 181, 0.4);
+        }
+
+        /* Preparation - Cyan */
+        .schedule-slot:nth-child(9) {
+            background: linear-gradient(135deg, #00bcd4 0%, #0097a7 100%);
+        }
+
+        .schedule-slot:nth-child(9):hover {
+            box-shadow: 0 20px 50px rgba(0, 188, 212, 0.4);
+        }
+
+        /* Period 7 - Purple */
+        .schedule-slot:nth-child(10) {
+            background: linear-gradient(135deg, #9c27b0 0%, #7b1fa2 100%);
+        }
+
+        .schedule-slot:nth-child(10):hover {
+            box-shadow: 0 20px 50px rgba(156, 39, 176, 0.4);
+        }
+
+        /* Dismissal - Lime */
+        .schedule-slot:nth-child(11),
+        .schedule-slot.dismissal {
+            background: linear-gradient(135deg, #8bc34a 0%, #689f38 100%);
+        }
+
+        .schedule-slot:nth-child(11):hover,
+        .schedule-slot.dismissal:hover {
+            box-shadow: 0 20px 50px rgba(139, 195, 74, 0.4);
+        }
+
+        .schedule-time-header {
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .schedule-subject {
+            color: white;
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 5px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        .schedule-empty {
+            color: rgba(255, 255, 255, 0.8);
+            font-style: italic;
+            font-size: 0.85rem;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .badge-present {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .badge-late {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .badge-absent {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .stats-item {
+            text-align: center;
+            padding: 15px;
+        }
+
+        .stats-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #7EAEF2;
+        }
+
+        .stats-label {
+            color: #888;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100px;
+        }
+
+        .loading-spinner {
+            border: 4px solid #ddd;
+            border-top: 4px solid #6AA1E2;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .btn-logout {
+            background: linear-gradient(135deg, #7EAEF2 0%, #6AA1E2 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 8px;
+            width: 100%;
+            transition: opacity 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-logout:hover {
+            color: white;
+            opacity: 0.9;
+        }
+
+        .btn-check-in {
+            background: linear-gradient(135deg, #6AA1E2 0%, #7EAEF2 50%, #7EAEF2 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 12px 30px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-check-in:hover {
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(106, 161, 226, 0.3);
+        }
+
+        .event-item {
+            padding: 15px;
+            background: #f9f9f9;
+            border-left: 4px solid #28a745;
+            margin-bottom: 12px;
+            border-radius: 5px;
+        }
+
+        .event-item.holiday {
+            border-left-color: #ffc107;
+        }
+
+        .event-date {
+            color: #6AA1E2;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .event-title {
+            font-weight: 600;
+            margin: 5px 0;
+        }
+
+        .event-desc {
+            color: #999;
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                position: static;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                height: auto;
+            }
+
+            .sidebar-header {
+                position: static;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .sidebar-menu {
+                display: flex;
+                gap: 5px;
+                overflow-x: auto;
+                padding: 15px;
+            }
+
+            .sidebar-menu-link {
+                padding: 10px 15px;
+                white-space: nowrap;
+                border-bottom: 3px solid transparent;
+                border-left: none;
+            }
+
+            .sidebar-menu-link:hover, .sidebar-menu-link.active {
+                border-bottom-color: #7EAEF2;
+                border-left: none;
+            }
+
+            .sidebar-divider, .sidebar-section-title {
+                display: none;
+            }
+            
+            .sidebar-footer {
+                border-top: 1px solid #e0e0e0;
+            }
+
+            .sidebar-footer {
+                display: none;
+            }
+
+            .cards-container {
+                grid-template-columns: 1fr;
+            }
+
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .time-display {
+                width: 100%;
+                text-align: left;
+                margin-top: 15px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            body {
+                height: auto;
+                overflow-x: hidden;
+            }
+
+            .navbar {
+                padding: 12px 15px;
+            }
+
+            .navbar-brand {
+                font-size: 1.2rem;
+            }
+
+            .navbar-text {
+                gap: 6px;
+                font-size: 0.9rem;
+            }
+
+            .sidebar-menu {
+                padding: 10px;
+                gap: 3px;
+            }
+
+            .sidebar-menu-link {
+                padding: 8px 12px;
+                font-size: 0.85rem;
+            }
+
+            .sidebar-menu-icon {
+                width: 20px;
+                font-size: 1rem;
+            }
+
+            .main-content {
+                padding: 15px;
+            }
+
+            .header-section {
+                padding: 20px;
+                margin-bottom: 20px;
+                border-radius: 12px;
+            }
+
+            .welcome-text h1 {
+                font-size: 1.4rem;
+                margin-bottom: 5px;
+            }
+
+            .welcome-text p {
+                font-size: 0.9rem;
+            }
+
+            .time-display {
+                font-size: 1rem;
+            }
+
+            .time-display .date {
+                font-size: 0.8rem;
+            }
+
+            .cards-container {
+                gap: 15px;
+            }
+
+            .info-card {
+                padding: 15px;
+                border-radius: 12px;
+            }
+
+            .card-title {
+                font-size: 0.9rem;
+            }
+
+            .card-value {
+                font-size: 1.4rem;
+            }
+
+            .card-subtitle {
+                font-size: 0.75rem;
+            }
+
+            .attendance-card {
+                padding: 15px;
+                border-radius: 12px;
+            }
+
+            .attendance-card h3 {
+                font-size: 1.1rem;
+                margin-bottom: 15px;
+            }
+
+            table {
+                font-size: 0.8rem;
+            }
+
+            table thead th {
+                padding: 8px 5px;
+            }
+
+            table tbody td {
+                padding: 8px 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Top Navbar -->
+<nav class="navbar">
+    <div class="d-flex justify-content-between align-items-center w-100">
+        <a class="navbar-brand" href="student_home.html">
+            <img src="assets/cpnhs-logo.png" alt="CPNHS" style="height: 40px; margin-right: 10px;">CPNHS Portal
+        </a>
+        <div class="navbar-text">
+            <span id="studentName" style="color: white; font-weight: 500;">Student</span>
+        </div>
+    </div>
+</nav>
+
+<!-- Settings Button -->
+
+<div class="sidebar">
+    <div class="sidebar-header">
+        <div class="student-info">
+            <div class="student-avatar" id="sidebarAvatar" style="position: relative; overflow: hidden;">
+                <img id="sidebarProfilePic" src="" alt="Profile" style="display: none; width: 100%; height: 100%; object-fit: cover;">
+                <i class="fas fa-user-graduate" id="sidebarAvatarIcon"></i>
+            </div>
+            <div class="student-name" id="sidebarStudentName">Student</div>
+        </div>
+    </div>
+
+    <ul class="sidebar-menu">
+        <div class="sidebar-section-title">Main</div>
+        <li class="sidebar-menu-item">
+            <a class="sidebar-menu-link active" onclick="switchTab(event, 'home')" href="javascript:void(0)">
+                <div class="sidebar-menu-icon"><i class="fas fa-home"></i></div>
+                <span>Home</span>
+            </a>
+        </li>
+
+        <li class="sidebar-menu-item">
+            <a class="sidebar-menu-link" onclick="switchTab(event, 'subjects')" href="javascript:void(0)">
+                <div class="sidebar-menu-icon"><i class="fas fa-book"></i></div>
+                <span>Subjects</span>
+            </a>
+        </li>
+
+        <li class="sidebar-menu-item">
+            <a class="sidebar-menu-link" onclick="switchTab(event, 'schedule')" href="javascript:void(0)">
+                <div class="sidebar-menu-icon"><i class="fas fa-calendar-alt"></i></div>
+                <span>Schedule</span>
+            </a>
+        </li>
+
+        <li class="sidebar-menu-item">
+            <a class="sidebar-menu-link" onclick="switchTab(event, 'calendar')" href="javascript:void(0)">
+                <div class="sidebar-menu-icon"><i class="fas fa-calendar-check"></i></div>
+                <span>Calendar</span>
+            </a>
+        </li>
+
+        <li class="sidebar-menu-item">
+            <a class="sidebar-menu-link" onclick="switchTab(event, 'grades')" href="javascript:void(0)">
+                <div class="sidebar-menu-icon"><i class="fas fa-star"></i></div>
+                <span>Grades</span>
+            </a>
+        </li>
+
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-section-title">Activities</div>
+
+        <li class="sidebar-menu-item">
+            <a class="sidebar-menu-link" onclick="switchTab(event, 'attendance')" href="javascript:void(0)">
+                <div class="sidebar-menu-icon"><i class="fas fa-check-circle"></i></div>
+                <span>Attendance</span>
+            </a>
+        </li>
+
+        <li class="sidebar-menu-item">
+            <a class="sidebar-menu-link" onclick="switchTab(event, 'canteen')" href="javascript:void(0)">
+                <div class="sidebar-menu-icon"><i class="fas fa-utensils"></i></div>
+                <span>Canteen</span>
+            </a>
+        </li>
+
+        <li class="sidebar-menu-item">
+            <a class="sidebar-menu-link" onclick="switchTab(event, 'gate')" href="javascript:void(0)">
+                <div class="sidebar-menu-icon"><i class="fas fa-gate"></i></div>
+                <span>Gate Logs</span>
+            </a>
+        </li>
+
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-section-title">Account</div>
+
+        <li class="sidebar-menu-item">
+            <a class="sidebar-menu-link" onclick="switchTab(event, 'settings')" href="javascript:void(0)">
+                <div class="sidebar-menu-icon"><i class="fas fa-cog"></i></div>
+                <span>Settings</span>
+            </a>
+        </li>
+    </ul>
+
+    <div class="sidebar-footer">
+        <!-- RFID Scan option removed -->
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <!-- Home Section -->
+    <div class="content-section active" id="home">
+        <div class="header-section">
+            <div class="header-content">
+                <div class="welcome-text">
+                    <h1>Welcome back, Student! 👋</h1>
+                    <p>Here's your daily overview</p>
+                </div>
+                <div class="time-display">
+                    <div class="time-display-content">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div class="time-display-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div id="currentTime">--:-- --</div>
+                        </div>
+                        <div class="date" id="currentDate">--/--/----</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="cards-container">
+            <!-- Attendance Card -->
+            <div class="card-item">
+                <div class="card-header">
+                    <div class="card-icon icon-attendance">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h3 class="card-title">Today's Attendance</h3>
+                </div>
+                <div id="attendanceContent" class="loading">
+                    <div class="loading-spinner"></div>
+                </div>
+            </div>
+
+            <!-- Statistics Card -->
+            <div class="card-item">
+                <div class="card-header">
+                    <div class="card-icon icon-stats">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <h3 class="card-title">Attendance Stats</h3>
+                </div>
+                <div id="statsContent" class="loading">
+                    <div class="loading-spinner"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subjects Section -->
+    <div class="content-section" id="subjects">
+        <div class="header-section">
+            <div class="header-content">
+                <div class="welcome-text">
+                    <h1>My Subjects</h1>
+                    <p>Learning materials and course information</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-item">
+            <div class="card-header">
+                <div class="card-icon icon-schedule">
+                    <i class="fas fa-book"></i>
+                </div>
+                <h3 class="card-title">Enrolled Subjects</h3>
+            </div>
+            <div id="subjectsContent" class="loading">
+                <div class="loading-spinner"></div>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <a href="#" onclick="goToModules(); return false;" class="btn btn-primary">
+                <i class="fas fa-folder-open me-2"></i>View Learning Materials
+            </a>
+        </div>
+    </div>
+
+    <!-- Schedule Section -->
+    <div class="content-section" id="schedule">
+        <div class="header-section">
+            <div class="header-content">
+                <div class="welcome-text">
+                    <h1>My Schedule</h1>
+                    <p>Today's classes and activities</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-item">
+            <div class="card-header">
+                <div class="card-icon icon-schedule" style="background: linear-gradient(135deg, #6AA1E2 0%, #7EAEF2 100%);">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <h3 class="card-title">Weekly Timetable</h3>
+            </div>
+            <style>
+                .student-schedule-wrapper { padding: 15px; }
+                .student-table-schedule { 
+                    margin-bottom: 0; 
+                    border-collapse: separate;
+                    border-spacing: 0;
+                    overflow: hidden;
+                    border-radius: 8px;
+                    font-size: 0.9rem;
+                    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+                }
+                
+                .student-table-schedule thead th { 
+                    background: linear-gradient(135deg, #6AA1E2 0%, #7EAEF2 100%);
+                    color: white;
+                    font-weight: 600;
+                    text-align: center;
+                    padding: 15px 10px;
+                    border: none;
+                }
+                
+                .student-table-schedule tbody td { 
+                    border: 1px solid #e8e8e8;
+                    padding: 12px 8px;
+                    text-align: center;
+                    vertical-align: middle;
+                    min-height: 80px;
+                }
+                
+                .student-table-schedule tbody tr:hover { background-color: #f9f9f9; }
+                
+                .student-time-column { 
+                    font-weight: 700; 
+                    background: #f5f7fa;
+                    position: sticky;
+                    left: 0;
+                    z-index: 10;
+                }
+                
+                .student-schedule-cell { 
+                    background: linear-gradient(135deg, #6AA1E2 0%, #7EAEF2 100%);
+                    color: white;
+                    padding: 10px;
+                    border-radius: 8px;
+                    font-size: 0.85rem;
+                    transition: all 0.3s ease;
+                    box-shadow: 0 2px 6px rgba(106, 161, 226, 0.2);
+                    display: inline-block;
+                    width: 100%;
+                }
+                
+                .student-schedule-cell:hover { 
+                    box-shadow: 0 4px 12px rgba(106, 161, 226, 0.4);
+                    transform: translateY(-2px);
+                }
+                
+                .student-schedule-subject { font-weight: 700; margin-bottom: 5px; }
+                .student-schedule-teacher { font-size: 0.8rem; opacity: 0.95; }
+            </style>
+            <div class="student-schedule-wrapper">
+                <div style="overflow-x: auto; border-radius: 8px;">
+                    <table class="table student-table-schedule" id="scheduleContent">
+                        <thead>
+                            <tr>
+                                <th style="width: 120px;">Time</th>
+                                <th>Monday</th>
+                                <th>Tuesday</th>
+                                <th>Wednesday</th>
+                                <th>Thursday</th>
+                                <th>Friday</th>
+                                <th>Saturday</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scheduleBody">
+                            <tr><td colspan="7" style="text-align: center; padding: 40px 20px; color: #999;"><div class="spinner-border spinner-border-sm me-2" role="status"></div>Loading schedule...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Calendar Section -->
+    <div class="content-section" id="calendar">
+        <div class="header-section">
+            <div class="header-content">
+                <div class="welcome-text">
+                    <h1>School Calendar</h1>
+                    <p>Upcoming events and important dates</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-item">
+            <div class="card-header">
+                <div class="card-icon icon-attendance">
+                    <i class="fas fa-flag"></i>
+                </div>
+                <h3 class="card-title">Upcoming Events</h3>
+            </div>
+            <div id="calendarContent">
+                <div class="event-item">
+                    <div class="event-date">Monday, March 10, 2026</div>
+                    <div class="event-title">Flag Ceremony</div>
+                    <div class="event-desc">Opening ceremony - Assembly at 8:00 AM</div>
+                </div>
+                <div class="event-item holiday">
+                    <div class="event-date">Monday, April 5, 2026</div>
+                    <div class="event-title">School Holiday</div>
+                    <div class="event-desc">School Founding Day</div>
+                </div>
+                <div class="event-item">
+                    <div class="event-date">May 1-5, 2026</div>
+                    <div class="event-title">Term Exams</div>
+                    <div class="event-desc">First semester examinations</div>
+                </div>
+                <div class="event-item">
+                    <div class="event-date">May 20, 2026</div>
+                    <div class="event-title">Exam Clearance</div>
+                    <div class="event-desc">Results posting and clearance procedures</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grades Section -->
+    <div class="content-section" id="grades">
+        <div class="header-section">
+            <div class="header-content">
+                <div class="welcome-text">
+                    <h1>My Grades</h1>
+                    <p>Academic performance by subject</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-item">
+            <div class="card-header">
+                <div class="card-icon icon-grades">
+                    <i class="fas fa-star"></i>
+                </div>
+                <h3 class="card-title">Grade Report</h3>
+            </div>
+            <div id="gradesContent" class="loading">
+                <div class="loading-spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Section -->
+    <div class="content-section" id="attendance">
+        <div class="header-section">
+            <div class="header-content">
+                <div class="welcome-text">
+                    <h1>Attendance Record</h1>
+                    <p>Your attendance history and status</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-item">
+            <div class="card-header">
+                <div class="card-icon icon-attendance">
+                    <i class="fas fa-history"></i>
+                </div>
+                <h3 class="card-title">Attendance Summary</h3>
+            </div>
+            <div id="attendanceHistoryContent" class="loading">
+                <div class="loading-spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Canteen Section -->
+    <div class="content-section" id="canteen">
+        <div class="header-section">
+            <div class="header-content">
+                <div class="welcome-text">
+                    <h1>Canteen Services</h1>
+                    <p>Order from our multiple sellers</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sellers Grid -->
+        <div class="card-item">
+            <div class="card-header">
+                <div class="card-icon icon-schedule">
+                    <i class="fas fa-store"></i>
+                </div>
+                <h3 class="card-title">Available Sellers</h3>
+            </div>
+            <div id="sellersContainer" class="loading">
+                <div class="loading-spinner"></div>
+            </div>
+        </div>
+
+        <!-- Selected Seller Products -->
+        <div class="card-item" id="productsCard" style="display: none;">
+            <div class="card-header">
+                <div class="card-icon icon-schedule">
+                    <i class="fas fa-box"></i>
+                </div>
+                <h3 class="card-title" id="selectedSellerName">Products</h3>
+                <button onclick="backToSellers()" style="margin-left: auto; background: #ddd; border: none; padding: 8px 16px; border-radius: 5px; cursor: pointer;">← Back to Sellers</button>
+            </div>
+            <div id="productsContainer" style="padding: 20px;"></div>
+        </div>
+
+        <!-- Order History -->
+        <div class="card-item">
+            <div class="card-header">
+                <div class="card-icon icon-schedule">
+                    <i class="fas fa-history"></i>
+                </div>
+                <h3 class="card-title">My Orders</h3>
+            </div>
+            <div id="ordersHistoryContent" class="loading">
+                <div class="loading-spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gate Logs Section -->
+    <div class="content-section" id="gate">
+        <div class="header-section">
+            <div class="header-content">
+                <div class="welcome-text">
+                    <h1>Gate Entry/Exit Logs</h1>
+                    <p>Record of school entry and exit times</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-item">
+            <div class="card-header">
+                <div class="card-icon icon-attendance">
+                    <img src="assets/gate.png" alt="Gate" style="width: 40px; height: 40px; object-fit: contain;">
+                </div>
+                <h3 class="card-title">Gate Activity Log</h3>
+            </div>
+            <div class="no-data">
+                <p><i class="fas fa-info-circle me-2"></i>Gate logging system coming soon</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Section -->
+    <div class="content-section" id="settings">
+        <div class="header-section">
+            <div class="header-content">
+                <div class="welcome-text">
+                    <h1>Settings</h1>
+                    <p>Account and preference settings</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-item">
+            <div class="card-header">
+                <div class="card-icon icon-stats">
+                    <i class="fas fa-cog"></i>
+                </div>
+                <h3 class="card-title">Account Settings</h3>
+            </div>
+            <div id="settingsContent">
+                <div style="padding: 20px;">
+                    <h5>Profile Picture</h5>
+                    <div class="mb-3" style="text-align: center;">
+                        <div class="settings-avatar" id="settingsAvatar" style="width: 120px; height: 120px; margin: 0 auto 15px; border-radius: 50%; overflow: hidden; background: #2A2D38; display: flex; align-items: center; justify-content: center; border: 3px solid #6AA1E2;">
+                            <img id="settingsProfilePic" src="" alt="Profile" style="display: none; width: 100%; height: 100%; object-fit: cover;">
+                            <i class="fas fa-user-graduate" id="settingsAvatarIcon" style="font-size: 2rem; color: #999;"></i>
+                        </div>
+                        <div>
+                            <input type="file" id="profilePictureInput" accept="image/*" style="display: none;">
+                            <button class="btn btn-sm" style="background: #7EAEF2; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; margin: 5px;" onclick="document.getElementById('profilePictureInput').click()">
+                                <i class="fas fa-upload me-2"></i>Upload Picture
+                            </button>
+                            <button class="btn btn-sm" id="deleteProfilePicBtn" style="background: #dc3545; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; margin: 5px; display: none;" onclick="deleteProfilePicture()">
+                                <i class="fas fa-trash me-2"></i>Remove
+                            </button>
+                        </div>
+                    </div>
+                    <hr>
+                    <h5>Profile Information</h5>
+                    <div class="mb-3">
+                        <label class="form-label">Student ID:</label>
+                        <p id="settingsStudentId">--</p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Name:</label>
+                        <p id="settingsName">--</p>
+                    </div>
+                    <hr>
+                    <h5>Change Password</h5>
+                    <form id="changePasswordForm" style="max-width: 400px;">
+                        <div class="mb-3">
+                            <label for="currentPassword" class="form-label">Current Password</label>
+                            <input type="password" class="form-control" id="currentPassword" name="current_password" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="newPassword" class="form-label">New Password</label>
+                            <input type="password" class="form-control" id="newPassword" name="new_password" required>
+                            <small class="text-muted">Minimum 4 characters</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                            <input type="password" class="form-control" id="confirmPassword" name="confirm_password" required>
+                        </div>
+                        <button type="submit" class="btn btn-sm" style="background: #7EAEF2; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
+                            <i class="fas fa-lock me-2"></i>Change Password
+                        </button>
+                        <div id="passwordMessage" style="margin-top: 10px; display: none;"></div>
+                    </form>
+                    <hr>
+                    <h5>Appearance</h5>
+                    <div class="mb-3">
+                        <label class="form-label">Dark Mode</label>
+                        <label class="theme-toggle-switch">
+                            <input type="checkbox" data-theme-toggle>
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+                    <hr>
+                    <h5>Session</h5>
+                    <button class="btn btn-logout w-100" onclick="logout()">
+                        <i class="fas fa-sign-out-alt me-2"></i>Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Tab switching function
+function switchTab(event, tabName) {
+    event.preventDefault();
+    
+    // Hide all sections
+    document.querySelectorAll('.content-section').forEach(el => {
+        el.classList.remove('active');
+    });
+
+    // Show selected section
+    document.getElementById(tabName).classList.add('active');
+
+    // Update active menu link
+    document.querySelectorAll('.sidebar-menu-link').forEach(el => {
+        el.classList.remove('active');
+    });
+    event.target.closest('.sidebar-menu-link').classList.add('active');
+
+    // Load data for specific sections
+    const studentId = sessionStorage.getItem('student_id');
+    
+    if (tabName === 'home') {
+        loadAttendance(studentId);
+        loadStatistics(studentId);
+    } else if (tabName === 'schedule') {
+        loadSchedule(studentId);
+    } else if (tabName === 'grades') {
+        // Also update subjects when grades are loaded to keep them in sync
+        loadGrades(studentId);
+        loadEnrolledSubjects(studentId);
+    } else if (tabName === 'subjects') {
+        loadEnrolledSubjects(studentId);
+    } else if (tabName === 'attendance') {
+        loadAttendanceHistory(studentId);
+    } else if (tabName === 'canteen') {
+        loadCanteen();
+    } else if (tabName === 'settings') {
+        loadSettings(studentId);
+    }
+}
+
+// Validate server-side session
+async function validateServerSession() {
+    try {
+        const response = await fetch('session_check.php?action=validate', {
+            credentials: 'include' // Include cookies
+        });
+        const data = await response.json();
+        
+        console.log('Server session validation:', data);
+        
+        if (!data.valid) {
+            console.log('Server session invalid - redirecting to login');
+            // Clear local storage
+            sessionStorage.clear();
+            return false;
+        }
+        
+        // Session is valid on server - restore sessionStorage if needed
+        if (data.user_info) {
+            const user_info = data.user_info;
+            
+            // Restore user data to sessionStorage
+            if (user_info.user_type === 'student') {
+                sessionStorage.setItem('user_type', 'student');
+                sessionStorage.setItem('student_id', user_info.student_id || user_info.user_id);
+                sessionStorage.setItem('student_name', user_info.student_name || user_info.name);
+                sessionStorage.setItem('user_id', user_info.user_id);
+                sessionStorage.setItem('user_name', user_info.name);
+            } else if (user_info.user_type === 'teacher') {
+                sessionStorage.setItem('user_type', 'teacher');
+                sessionStorage.setItem('teacher_id', user_info.teacher_id || user_info.user_id);
+                sessionStorage.setItem('teacher_name', user_info.teacher_name || user_info.name);
+                sessionStorage.setItem('teacher_is_admin', user_info.teacher_is_admin || 0);
+                sessionStorage.setItem('teacher_advisor_section', user_info.teacher_advisor_section || '');
+                sessionStorage.setItem('teacher_has_subject_assignment', user_info.teacher_has_subject_assignment || 0);
+                sessionStorage.setItem('user_id', user_info.user_id);
+                sessionStorage.setItem('user_name', user_info.name);
+            }
+            
+            console.log('SessionStorage restored from server session');
+        }
+        
+        // Session is valid on server
+        return true;
+    } catch (error) {
+        console.error('Error validating server session:', error);
+        // On error, still allow page to load (might be network issue)
+        return true;
+    }
+}
+
+// Check if user is logged in
+function checkLogin() {
+    const studentId = sessionStorage.getItem('student_id');
+    const teacherId = sessionStorage.getItem('teacher_id');
+    
+    console.log('Checking login - Student ID:', studentId, 'Teacher ID:', teacherId);
+    
+    // If teacher is logged in, deny student access
+    if (teacherId && !studentId) {
+        window.location.href = 'teacher_home.html';
+        return;
+    }
+    
+    // If sessionStorage is empty, check server session first before redirecting
+    if (!studentId) {
+        console.log('No student ID in sessionStorage, checking server session...');
+        // Validate session on server - if valid, it will restore sessionStorage
+        validateServerSession().then(isValid => {
+            if (isValid) {
+                // Session was restored from server
+                loadStudentData();
+            } else {
+                console.log('No valid session on server, redirecting to login');
+                sessionStorage.clear();
+                window.location.href = 'unified_login.html';
+            }
+        }).catch(error => {
+            console.error('Error checking server session:', error);
+            // On network error, redirect to login to be safe
+            sessionStorage.clear();
+            window.location.href = 'unified_login.html';
+        });
+        return;
+    }
+    
+    // Validate session on server (important for detecting stale sessions after logout in another tab)
+    validateServerSession().then(isValid => {
+        if (isValid) {
+            loadStudentData();
+        }
+    });
+}
+
+// Load student data
+function loadStudentData() {
+    const studentId = sessionStorage.getItem('student_id');
+    let studentName = sessionStorage.getItem('student_name');
+
+    console.log('Loading student data - ID:', studentId, 'Name:', studentName);
+
+    // If no name in storage, fetch from server
+    if (!studentName || studentName.trim() === '' || studentName === 'undefined') {
+        console.log('No name found, fetching from server...');
+        fetchAndApplyStudentInfo(studentId);
+    } else {
+        applyStudentName(studentName);
+        loadInitialData(studentId);
+    }
+}
+
+// Fetch student info from server and apply
+function fetchAndApplyStudentInfo(studentId) {
+    fetch('api_get_student_info.php')
+        .then(response => response.json())
+        .then(data => {
+            console.log('Received from API:', data);
+            if (data.student_name) {
+                applyStudentName(data.student_name);
+                sessionStorage.setItem('student_name', data.student_name);
+            } else {
+                applyStudentName('Student');
+            }
+            loadInitialData(studentId);
+        })
+        .catch(error => {
+            console.error('Error fetching student info:', error);
+            applyStudentName('Student');
+            loadInitialData(studentId);
+        });
+}
+
+// Load initial attendance and stats
+function loadInitialData(studentId) {
+    loadAttendance(studentId);
+    loadStatistics(studentId);
+    loadProfilePicture(studentId);
+    updateTime();
+    setInterval(updateTime, 1000);
+}
+
+// Apply student name to all elements
+function applyStudentName(studentName) {
+    console.log('Applying name:', studentName);
+
+    // Update sidebar and navbar with the student name
+    const nameElements = [
+        document.getElementById('studentName'),
+        document.getElementById('sidebarStudentName')
+    ];
+
+    nameElements.forEach(el => {
+        if (el) {
+            el.textContent = studentName;
+            console.log('Updated element:', el.id, 'with name:', studentName);
+        }
+    });
+}
+
+// Load profile picture
+function loadProfilePicture(studentId) {
+    fetch(`student_profile_api.php?action=get&student_id=${encodeURIComponent(studentId)}`, {
+        credentials: 'include'
+    })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.profile_picture) {
+                displayProfilePicture(data.profile_picture);
+            } else {
+                showDefaultAvatar();
+            }
+        })
+        .catch(error => {
+            console.error('Error loading profile picture:', error);
+            showDefaultAvatar();
+        });
+}
+
+// Display profile picture in sidebar and settings
+function displayProfilePicture(profilePicturePath) {
+    const timestamp = new Date().getTime();
+    const picUrl = `${profilePicturePath}?t=${timestamp}`;
+
+    // Sidebar avatar
+    const sidebarImg = document.getElementById('sidebarProfilePic');
+    const sidebarIcon = document.getElementById('sidebarAvatarIcon');
+    if (sidebarImg) {
+        sidebarImg.src = picUrl;
+        sidebarImg.style.display = 'block';
+        if (sidebarIcon) sidebarIcon.style.display = 'none';
+    }
+
+    // Settings avatar
+    const settingsImg = document.getElementById('settingsProfilePic');
+    const settingsIcon = document.getElementById('settingsAvatarIcon');
+    if (settingsImg) {
+        settingsImg.src = picUrl;
+        settingsImg.style.display = 'block';
+        if (settingsIcon) settingsIcon.style.display = 'none';
+    }
+
+    // Show delete button
+    const deleteBtn = document.getElementById('deleteProfilePicBtn');
+    if (deleteBtn) deleteBtn.style.display = 'inline-block';
+}
+
+// Show default avatar icon
+function showDefaultAvatar() {
+    // Sidebar
+    const sidebarImg = document.getElementById('sidebarProfilePic');
+    const sidebarIcon = document.getElementById('sidebarAvatarIcon');
+    if (sidebarImg) sidebarImg.style.display = 'none';
+    if (sidebarIcon) sidebarIcon.style.display = 'block';
+
+    // Settings
+    const settingsImg = document.getElementById('settingsProfilePic');
+    const settingsIcon = document.getElementById('settingsAvatarIcon');
+    if (settingsImg) settingsImg.style.display = 'none';
+    if (settingsIcon) settingsIcon.style.display = 'block';
+
+    // Hide delete button
+    const deleteBtn = document.getElementById('deleteProfilePicBtn');
+    if (deleteBtn) deleteBtn.style.display = 'none';
+}
+
+// Handle profile picture upload
+document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.getElementById('profilePictureInput');
+    if (fileInput) {
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            // Validate file size (5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('File size must be less than 5MB');
+                return;
+            }
+
+            // Validate file type
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+            if (!allowedTypes.includes(file.type)) {
+                alert('Only JPG, PNG, GIF, and WebP images are allowed');
+                return;
+            }
+
+            // Show loading indicator
+            const settingsIcon = document.getElementById('settingsAvatarIcon');
+            if (settingsIcon) {
+                settingsIcon.style.opacity = '0.5';
+            }
+
+            // Get student ID from session storage
+            const studentId = sessionStorage.getItem('student_id');
+            console.log('Student ID from storage:', studentId);
+            
+            if (!studentId) {
+                console.error('ERROR: No student_id in sessionStorage!');
+                alert('Error: Student ID not found. Please login again.');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('profile_picture', file);
+
+            console.log('Starting upload for file:', file.name, 'Size:', file.size, 'Type:', file.type);
+
+            // Include student_id in URL as backup authentication
+            const uploadUrl = `student_profile_api.php?action=upload&student_id=${encodeURIComponent(studentId)}`;
+            console.log('Upload URL:', uploadUrl);
+            console.log('POST body contains:', {
+                'profile_picture': file.name,
+                'file_size': file.size,
+                'file_type': file.type
+            });
+
+            fetch(uploadUrl, {
+                method: 'POST',
+                credentials: 'include',
+                body: formData
+            })
+            .then(response => {
+                console.log('Upload response status:', response.status);
+                console.log('Response headers:', {
+                    'content-type': response.headers.get('content-type'),
+                    'content-length': response.headers.get('content-length')
+                });
+                
+                // Read response as text first for debugging
+                return response.text().then(text => {
+                    console.log('Raw response text:', text);
+                    try {
+                        const data = JSON.parse(text);
+                        return { status: response.status, data: data, ok: response.ok };
+                    } catch (e) {
+                        console.error('Failed to parse response as JSON:', e);
+                        console.error('Response text was:', text);
+                        return { status: response.status, data: null, error: 'Invalid JSON response', ok: response.ok };
+                    }
+                });
+            })
+            .then(result => {
+                if (settingsIcon) settingsIcon.style.opacity = '1';
+                
+                console.log('Upload result:', result);
+                
+                if (result.error) {
+                    console.error('JSON parse error:', result.error);
+                    alert('Error: Invalid server response. Check console logs.');
+                } else if (result.data && result.data.success) {
+                    console.log('Upload successful!');
+                    alert('Profile picture updated successfully!');
+                    displayProfilePicture(result.data.profile_picture);
+                } else if (result.data && result.data.error) {
+                    console.error('Server error:', result.data.error);
+                    console.error('Debug info:', result.data.debug);
+                    
+                    // Show detailed error message
+                    let errorMsg = result.data.error;
+                    if (result.data.debug) {
+                        errorMsg += '\n\nDebug Info:';
+                        errorMsg += '\nSession has student_id: ' + result.data.debug.session_has_student_id;
+                        errorMsg += '\nGET has student_id: ' + result.data.debug.get_has_student_id;
+                        errorMsg += '\nSession keys: ' + (result.data.debug.session_keys || []).join(', ');
+                        errorMsg += '\nGET keys: ' + (result.data.debug.get_keys || []).join(', ');
+                    }
+                    alert('Error: ' + errorMsg);
+                } else {
+                    console.error('Unexpected response format:', result);
+                    alert('Error: Unexpected server response');
+                }
+
+                // Reset file input
+                fileInput.value = '';
+            })
+            .catch(error => {
+                if (settingsIcon) settingsIcon.style.opacity = '1';
+                console.error('Error uploading profile picture:', error);
+                alert('Error uploading profile picture: ' + error.message);
+                fileInput.value = '';
+            });
+        });
+    }
+
+    // Handle change password form
+    const changePasswordForm = document.getElementById('changePasswordForm');
+    if (changePasswordForm) {
+        changePasswordForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const messageDiv = document.getElementById('passwordMessage');
+
+            // Clear previous messages
+            messageDiv.innerHTML = '';
+            messageDiv.style.display = 'none';
+
+            // Validate passwords match
+            if (newPassword !== confirmPassword) {
+                messageDiv.innerHTML = '<div style="color: #dc3545; padding: 10px; border-radius: 5px; background: rgba(220, 53, 69, 0.1);">New passwords do not match</div>';
+                messageDiv.style.display = 'block';
+                return;
+            }
+
+            try {
+                const response = await fetch('student_password_api.php', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: 'action=change_password&current_password=' + encodeURIComponent(currentPassword) + 
+                          '&new_password=' + encodeURIComponent(newPassword) + 
+                          '&confirm_password=' + encodeURIComponent(confirmPassword)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    messageDiv.innerHTML = '<div style="color: #28a745; padding: 10px; border-radius: 5px; background: rgba(40, 167, 69, 0.1);">' + data.message + '</div>';
+                    messageDiv.style.display = 'block';
+                    changePasswordForm.reset();
+                    
+                    // Clear the form after success
+                    setTimeout(() => {
+                        messageDiv.style.display = 'none';
+                    }, 5000);
+                } else {
+                    messageDiv.innerHTML = '<div style="color: #dc3545; padding: 10px; border-radius: 5px; background: rgba(220, 53, 69, 0.1);">' + data.error + '</div>';
+                    messageDiv.style.display = 'block';
+                }
+            } catch (error) {
+                messageDiv.innerHTML = '<div style="color: #dc3545; padding: 10px; border-radius: 5px; background: rgba(220, 53, 69, 0.1);">Error: ' + error.message + '</div>';
+                messageDiv.style.display = 'block';
+            }
+        });
+    }
+});
+
+// Delete profile picture
+function deleteProfilePicture() {
+    if (!confirm('Are you sure?')) {
+        return;
+    }
+
+    const studentId = sessionStorage.getItem('student_id');
+    const deleteUrl = `student_profile_api.php?action=delete&student_id=${encodeURIComponent(studentId)}`;
+    
+    fetch(deleteUrl, {
+        method: 'POST',
+        credentials: 'include'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Profile picture deleted');
+            showDefaultAvatar();
+        } else {
+            alert('Error: ' + (data.error || 'Failed to delete'));
+        }
+    })
+    .catch(error => {
+        console.error('Error deleting profile picture:', error);
+        alert('Error deleting profile picture');
+    });
+}
+
+// Update current time
+function updateTime() {
+    const now = new Date();
+    const hours = now.getHours();
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    const displayHours = String(hours % 12 || 12).padStart(2, '0');
+    const day = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+    document.getElementById('currentTime').textContent = `${displayHours}:${minutes} ${ampm}`;
+    document.getElementById('currentDate').textContent = day;
+}
+
+// Load attendance data
+async function loadAttendance(studentId) {
+    try {
+        const response = await fetch(`get_student_data.php?action=attendance&student_id=${encodeURIComponent(studentId)}`);
+        const data = await response.json();
+
+        let html = '';
+        if (data.attendance) {
+            const att = data.attendance;
+            let badgeClass = 'badge-none';
+            let statusIcon = '<i class="fas fa-question-circle"></i>';
+
+            if (att.status === 'Present') {
+                badgeClass = 'badge-present';
+                statusIcon = '<i class="fas fa-check-circle"></i>';
+            } else if (att.status === 'Late') {
+                badgeClass = 'badge-late';
+                statusIcon = '<i class="fas fa-exclamation-triangle"></i>';
+            } else if (att.status === 'Absent') {
+                badgeClass = 'badge-absent';
+                statusIcon = '<i class="fas fa-times-circle"></i>';
+            }
+
+            html = `
+                <div style="text-align: center;">
+                    <div style="font-size: 3rem; margin: 20px 0; color: #7EAEF2;">
+                        ${statusIcon}
+                    </div>
+                    <div class="status-badge ${badgeClass}">${att.status}</div>
+                    <p style="margin-top: 15px; color: #999; font-size: 0.9rem;">Time: <strong>${att.time_in || 'Not recorded'}</strong></p>
+                </div>
+            `;
+        } else {
+            html = `
+                <div style="text-align: center; padding: 20px;">
+                    <div style="font-size: 2rem; color: #ccc; margin-bottom: 10px;">
+                        <i class="fas fa-inbox"></i>
+                    </div>
+                    <p style="color: #999;">No attendance recorded yet</p>
+                </div>
+            `;
+        }
+
+        if (document.getElementById('attendanceContent')) {
+            document.getElementById('attendanceContent').innerHTML = html;
+        }
+    } catch (error) {
+        console.error('Error loading attendance:', error);
+        if (document.getElementById('attendanceContent')) {
+            document.getElementById('attendanceContent').innerHTML = '<p style="text-align: center; color: #999;">Unable to load attendance</p>';
+        }
+    }
+}
+
+// Load schedule data
+async function loadSchedule(studentId) {
+    try {
+        const timeSlots = ['7:30-8:30', '8:30-9:30', '10:00-11:00', '11:00-12:00', '1:00-2:00', '2:00-3:00', '3:15-4:15'];
+        const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+        // Fetch student's schedule for all days
+        const response = await fetch(`get_student_data.php?action=schedule&student_id=${encodeURIComponent(studentId)}`);
+        const data = await response.json();
+
+        // Create a map of schedule data by day and time_slot
+        const scheduleMap = {};
+        if (data.schedule && Array.isArray(data.schedule)) {
+            data.schedule.forEach(item => {
+                if (!scheduleMap[item.day_of_week]) {
+                    scheduleMap[item.day_of_week] = {};
+                }
+                scheduleMap[item.day_of_week][item.time_slot] = item;
+            });
+        }
+
+        // Build weekly table
+        const tbody = document.getElementById('scheduleBody');
+        tbody.innerHTML = '';
+
+        timeSlots.forEach(timeSlot => {
+            const row = document.createElement('tr');
+            
+            // Time column
+            const timeCell = document.createElement('td');
+            timeCell.className = 'student-time-column';
+            timeCell.textContent = timeSlot;
+            row.appendChild(timeCell);
+
+            // Day columns
+            days.forEach(day => {
+                const cell = document.createElement('td');
+                
+                const entry = scheduleMap[day] ? scheduleMap[day][timeSlot] : null;
+
+                if (entry) {
+                    const cellContent = document.createElement('div');
+                    cellContent.className = 'student-schedule-cell';
+                    cellContent.innerHTML = `
+                        <div class="student-schedule-subject">${entry.subject || '-'}</div>
+                        <div class="student-schedule-teacher">${entry.teacher_name}</div>
+                    `;
+                    cell.appendChild(cellContent);
+                } else {
+                    cell.textContent = '-';
+                    cell.style.color = '#ddd';
+                    cell.style.fontSize = '1.2rem';
+                }
+
+                row.appendChild(cell);
+            });
+
+            tbody.appendChild(row);
+        });
+    } catch (error) {
+        console.error('Error loading schedule:', error);
+        document.getElementById('scheduleBody').innerHTML = '<tr><td colspan="7" style="text-align: center; color: #999; padding: 30px;">Unable to load schedule</td></tr>';
+    }
+}
+
+// Load statistics
+async function loadStatistics(studentId) {
+    try {
+        const response = await fetch(`get_student_data.php?action=stats&student_id=${encodeURIComponent(studentId)}`);
+        const data = await response.json();
+
+        const stats = data.stats || { present: 0, late: 0, absent: 0 };
+        const html = `
+            <div style="display: flex; justify-content: space-around; flex-wrap: wrap;">
+                <div class="stats-item">
+                    <div class="stats-number" style="color: #28a745;">${stats.present}</div>
+                    <div class="stats-label">Present</div>
+                </div>
+                <div class="stats-item">
+                    <div class="stats-number" style="color: #ffc107;">${stats.late}</div>
+                    <div class="stats-label">Late</div>
+                </div>
+                <div class="stats-item">
+                    <div class="stats-number" style="color: #dc3545;">${stats.absent}</div>
+                    <div class="stats-label">Absent</div>
+                </div>
+            </div>
+        `;
+
+        if (document.getElementById('statsContent')) {
+            document.getElementById('statsContent').innerHTML = html;
+        }
+    } catch (error) {
+        console.error('Error loading statistics:', error);
+        if (document.getElementById('statsContent')) {
+            document.getElementById('statsContent').innerHTML = '<p style="text-align: center; color: #999;">Unable to load statistics</p>';
+        }
+    }
+}
+
+// Load grades
+async function loadGrades(studentId) {
+    try {
+        const response = await fetch(`grades_api.php?action=get_my_grades&student_id=${encodeURIComponent(studentId)}`);
+        const data = await response.json();
+
+        let html = '';
+        if (data.grades && data.grades.length > 0) {
+            // Priority: use teacher's subject field first, then fallback to grade_subject
+            const processedGrades = data.grades.map(item => {
+                // Determine which subject to display
+                let displaySubject = item.subject; // Teacher's assigned subject from teachers table
+                
+                // If teacher's subject is empty/null and grade_subject is 'AllSubjects', still use what we have
+                if (!displaySubject) {
+                    displaySubject = item.grade_subject;
+                }
+                
+                return {
+                    ...item,
+                    displaySubject: displaySubject
+                };
+            });
+            const validGrades = processedGrades.filter(item => item.grade !== null && item.grade !== undefined);
+
+            if (validGrades.length > 0) {
+                html = '<ul class="grades-list">';
+                validGrades.forEach(item => {
+                    const gradeStr = item.grade ? parseFloat(item.grade).toFixed(1) : 'N/A';
+                    const lastUpdated = new Date(item.updated_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                    // Use the displaySubject which comes from teacher's subject field
+                    const subjectDisplay = item.displaySubject || 'Unknown Subject';
+                    html += `
+                        <li class="grade-item">
+                            <div class="grade-subject">${subjectDisplay}</div>
+                            <div class="grade-teacher"><i class="fas fa-user-tie me-1"></i>${item.teacher_name || 'Unknown'}</div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span class="grade-value">${gradeStr}%</span>
+                                <small style="color: #ccc; font-size: 0.8rem;">Updated: ${lastUpdated}</small>
+                            </div>
+                        </li>
+                    `;
+                });
+                html += '</ul>';
+            } else {
+                html = '<div class="no-data">No grades available yet</div>';
+            }
+        } else {
+            html = '<div class="no-data">No grades available yet</div>';
+        }
+
+        document.getElementById('gradesContent').innerHTML = html;
+    } catch (error) {
+        console.error('Error loading grades:', error);
+        document.getElementById('gradesContent').innerHTML = '<p style="text-align: center; color: #999;">Unable to load grades</p>';
+    }
+}
+
+// Load subjects (now unified with grades)
+async function loadEnrolledSubjects(studentId) {
+    try {
+        // Pull directly from section management - subject teachers
+        const response = await fetch(`get_student_data.php?action=subjects&student_id=${encodeURIComponent(studentId)}`);
+        const data = await response.json();
+
+        let html = '<ul class="subjects-list">';
+        if (data.subjects && data.subjects.length > 0) {
+            // Display all subjects from section_subject_teachers (source of truth)
+            data.subjects.forEach(subject => {
+                const profilePicHTML = subject.profile_picture 
+                    ? `<img src="${subject.profile_picture}" alt="${subject.teacher}" class="teacher-profile-picture">`
+                    : `<div class="subject-name">${subject.name}</div>`;
+                
+                html += `
+                    <li class="subject-item">
+                        ${profilePicHTML}
+                        <div class="subject-teacher"><i class="fas fa-book me-1"></i>${subject.name} - ${subject.teacher}</div>
+                    </li>
+                `;
+            });
+        } else {
+            html = '<div class="no-data">No subjects found</div>';
+        }
+        html += '</ul>';
+
+        document.getElementById('subjectsContent').innerHTML = html;
+    } catch (error) {
+        console.error('Error loading subjects:', error);
+        document.getElementById('subjectsContent').innerHTML = '<div class="no-data">Unable to load subjects</div>';
+    }
+}
+
+
+
+// Load attendance history
+async function loadAttendanceHistory(studentId) {
+    try {
+        const response = await fetch(`get_student_data.php?action=history&student_id=${encodeURIComponent(studentId)}`);
+        const data = await response.json();
+
+        let html = '';
+        if (data.history && data.history.length > 0) {
+            html = '<ul class="schedule-list">';
+            data.history.slice(0, 15).forEach(record => {
+                const status = record.status || 'Unknown';
+                let badgeColor = '#dc3545';
+                if (status === 'Present') badgeColor = '#28a745';
+                if (status === 'Late') badgeColor = '#ffc107';
+
+                html += `
+                    <li class="schedule-item">
+                        <div class="schedule-time">${record.date || '--'}</div>
+                        <div class="schedule-class">
+                            <span style="background: ${badgeColor}; color: white; padding: 3px 10px; border-radius: 12px; font-size: 0.85rem; font-weight: 600;">
+                                ${status}
+                            </span>
+                        </div>
+                        <div class="schedule-room">Time: ${record.time_in || 'Not recorded'}</div>
+                    </li>
+                `;
+            });
+            html += '</ul>';
+        } else {
+            html = '<div class="no-data">No attendance records found</div>';
+        }
+
+        document.getElementById('attendanceHistoryContent').innerHTML = html;
+    } catch (error) {
+        console.error('Error loading history:', error);
+        document.getElementById('attendanceHistoryContent').innerHTML = '<div class="no-data">Unable to load attendance history</div>';
+    }
+}
+
+// Load settings
+function loadSettings(studentId) {
+    const studentName = sessionStorage.getItem('student_name');
+
+    document.getElementById('settingsStudentId').textContent = studentId || '--';
+    document.getElementById('settingsName').textContent = studentName || '--';
+    loadProfilePicture(studentId);
+}
+
+// Logout function
+async function logout() {
+    try {
+        // Call server to destroy session
+        const response = await fetch('login_api.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: 'action=logout',
+            credentials: 'include' // Include cookies
+        });
+
+        if (!response.ok) {
+            console.error('Logout response status:', response.status);
+        }
+
+        const data = await response.json();
+        console.log('Logout response:', data);
+    } catch (error) {
+        console.error('Logout error:', error);
+    }
+    
+    // Add a small delay to ensure server has processed the logout
+    await new Promise(resolve => setTimeout(resolve, 100));
+    
+    // Clear client-side storage
+    sessionStorage.clear();
+    localStorage.clear();
+    
+    // Redirect to login
+    window.location.href = 'unified_login.html';
+}
+
+// Navigate to Modules page
+function goToModules() {
+    const studentId = sessionStorage.getItem('student_id');
+    if (studentId) {
+        window.location.href = 'student_modules.php?student_id=' + encodeURIComponent(studentId);
+    } else {
+        window.location.href = 'unified_login.html';
+    }
+}
+
+// Navigate to Grades page (not currently implemented - opens grades tab instead)
+function goToGrades() {
+    switchTab({preventDefault: () => {}}, 'grades');
+}
+
+// ===== CANTEEN FUNCTIONS =====
+let currentSellerId = null;
+
+function loadCanteen() {
+    loadSellers();
+    const studentId = sessionStorage.getItem('student_id');
+    if (studentId) {
+        loadOrderHistory(studentId);
+    }
+}
+
+function loadSellers() {
+    const sellersContainer = document.getElementById('sellersContainer');
+    
+    fetch('student_canteen_api.php?action=get_sellers')
+        .then(response => response.json())
+        .then(data => {
+            if (!data.sellers || data.sellers.length === 0) {
+                sellersContainer.innerHTML = '<div class="no-data">No sellers available at the moment</div>';
+                sellersContainer.classList.remove('loading');
+                return;
+            }
+
+            let html = '';
+            data.sellers.forEach(seller => {
+                html += `
+                    <div class="seller-card" data-seller-id="${seller.seller_id}" data-seller-name="${seller.store_name.replace(/"/g, '&quot;')}">
+                        <div class="seller-header">
+                            <i class="fas fa-store"></i>
+                            <h4>${seller.store_name}</h4>
+                        </div>
+                        <p class="seller-description">${seller.description || 'Delicious food and drinks'}</p>
+                        <div class="seller-footer">
+                            <span class="seller-contact">${seller.phone ? '📞 ' + seller.phone : ''}</span>
+                            <span style="color: #7EAEF2; font-weight: 600;">View Menu →</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            sellersContainer.innerHTML = html;
+            sellersContainer.classList.remove('loading');
+            sellersContainer.style.display = 'block';
+            addSellerCardStyles();
+            attachSellerCardListeners();
+        })
+        .catch(error => {
+            console.error('Error loading sellers:', error);
+            sellersContainer.innerHTML = '<div class="no-data">Unable to load sellers</div>';
+            sellersContainer.classList.remove('loading');
+        });
+}
+
+function viewSellerProducts(sellerId, storeName) {
+    currentSellerId = sellerId;
+    document.getElementById('selectedSellerName').textContent = storeName + ' - Products';
+    document.getElementById('sellersContainer').parentElement.style.display = 'none';
+    document.getElementById('productsCard').style.display = 'block';
+    
+    const productsContainer = document.getElementById('productsContainer');
+    productsContainer.innerHTML = '<div class="loading-spinner"></div>';
+    
+    fetch(`student_canteen_api.php?action=get_seller_products&seller_id=${encodeURIComponent(sellerId)}`)
+        .then(response => response.json())
+        .then(data => {
+            if (!data.products || Object.keys(data.products).length === 0) {
+                productsContainer.innerHTML = '<div class="no-data">No products available</div>';
+                return;
+            }
+
+            let html = '';
+            for (const category in data.products) {
+                html += `<div style="margin-bottom: 30px;">
+                    <h5 style="color: #7EAEF2; border-bottom: 2px solid #7EAEF2; padding-bottom: 10px; margin-bottom: 15px;">${category}</h5>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px;">`;
+                
+                data.products[category].forEach(product => {
+                    html += `
+                        <div class="product-item">
+                            <div class="product-image">
+                                ${product.image_path ? `<img src="${product.image_path}" alt="${product.product_name}">` : '<i class="fas fa-utensils"></i>'}
+                            </div>
+                            <div class="product-details">
+                                <h6>${product.product_name}</h6>
+                                ${product.description ? `<p class="product-desc">${product.description}</p>` : ''}
+                                <div class="product-price">₱${parseFloat(product.price).toFixed(2)}</div>
+                                <div class="product-stock">Stock: ${product.quantity_available}</div>
+                                <div style="display: flex; gap: 5px; margin-top: 10px;">
+                                    <input type="number" id="qty_${product.id}" min="1" max="${product.quantity_available}" value="1" style="width: 60px; padding: 5px; border: 1px solid #ddd; border-radius: 4px;">
+                                    <button onclick="addToOrder(${product.id}, '${product.product_name}', ${product.price})" class="btn-order">Order</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += '</div></div>';
+            }
+
+            productsContainer.innerHTML = html;
+            addProductStyles();
+        })
+        .catch(error => {
+            console.error('Error loading products:', error);
+            productsContainer.innerHTML = '<div class="no-data">Unable to load products</div>';
+        });
+}
+
+function backToSellers() {
+    currentSellerId = null;
+    document.getElementById('sellersContainer').parentElement.style.display = 'block';
+    document.getElementById('productsCard').style.display = 'none';
+    document.getElementById('productsContainer').innerHTML = '';
+}
+
+function addToOrder(productId, productName, price) {
+    const studentId = sessionStorage.getItem('student_id');
+    const quantity = parseInt(document.getElementById(`qty_${productId}`).value);
+    
+    if (!studentId) {
+        alert('Please login first');
+        return;
+    }
+    
+    if (quantity < 1) {
+        alert('Please select a valid quantity');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('student_id', studentId);
+    formData.append('seller_id', currentSellerId);
+    formData.append('product_id', productId);
+    formData.append('quantity', quantity);
+
+    fetch('student_canteen_api.php?action=place_order', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(`Order placed! Total: ₱${parseFloat(data.total).toFixed(2)}`);
+            document.getElementById(`qty_${productId}`).value = 1;
+            loadOrderHistory(studentId);
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error placing order:', error);
+        alert('An error occurred while placing the order');
+    });
+}
+
+function loadOrderHistory(studentId) {
+    const ordersContainer = document.getElementById('ordersHistoryContent');
+    
+    fetch(`student_canteen_api.php?action=get_student_orders&student_id=${encodeURIComponent(studentId)}`)
+        .then(response => response.json())
+        .then(data => {
+            if (!data.orders || data.orders.length === 0) {
+                ordersContainer.innerHTML = '<div class="no-data">No orders yet</div>';
+                ordersContainer.classList.remove('loading');
+                return;
+            }
+
+            let html = '<table style="width: 100%; border-collapse: collapse;">';
+            html += `<thead>
+                <tr style="background: #f5f5f5; border-bottom: 2px solid #ddd;">
+                    <th style="padding: 10px; text-align: left;">Product</th>
+                    <th style="padding: 10px; text-align: left;">Qty</th>
+                    <th style="padding: 10px; text-align: left;">Total</th>
+                    <th style="padding: 10px; text-align: left;">Status</th>
+                    <th style="padding: 10px; text-align: left;">Date</th>
+                </tr>
+            </thead><tbody>`;
+
+            data.orders.forEach(order => {
+                const statusColors = {
+                    'pending': '#fff3cd',
+                    'preparing': '#cfe2ff',
+                    'ready': '#d1e7dd',
+                    'completed': '#d1e7dd',
+                    'cancelled': '#f8d7da'
+                };
+                const statusColor = statusColors[order.status] || '#f5f5f5';
+                
+                html += `<tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 10px;">${order.product_name}</td>
+                    <td style="padding: 10px;">${order.quantity}</td>
+                    <td style="padding: 10px; font-weight: 600;">₱${parseFloat(order.total).toFixed(2)}</td>
+                    <td style="padding: 10px;">
+                        <span style="background: ${statusColor}; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem; font-weight: 600;">
+                            ${order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+                        </span>
+                    </td>
+                    <td style="padding: 10px; font-size: 0.9rem;">${new Date(order.order_date).toLocaleDateString()}</td>
+                </tr>`;
+            });
+
+            html += '</tbody></table>';
+            ordersContainer.innerHTML = html;
+            ordersContainer.classList.remove('loading');
+        })
+        .catch(error => {
+            console.error('Error loading order history:', error);
+            ordersContainer.innerHTML = '<div class="no-data">Unable to load order history</div>';
+            ordersContainer.classList.remove('loading');
+        });
+}
+
+function addSellerCardStyles() {
+    if (document.getElementById('sellerCardStyles')) return;
+    
+    const style = document.createElement('style');
+    style.id = 'sellerCardStyles';
+    style.textContent = `
+        #sellersContainer:not(.loading) {
+            display: block !important;
+        }
+        .seller-card {
+            background: var(--hover-bg);
+            border: 2px solid var(--accent-color-light);
+            border-radius: 8px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+        .seller-card:hover {
+            border-color: #7EAEF2;
+            transform: translateY(-2px);
+        }
+        .seller-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .seller-header i {
+            font-size: 1.5rem;
+            color: #7EAEF2;
+        }
+        .seller-header h4 {
+            margin: 0;
+            color: #E0E0E0;
+        }
+        .seller-description {
+            color: #AAA;
+            font-size: 0.9rem;
+            margin: 10px 0;
+        }
+        .seller-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+        .seller-contact {
+            color: #AAA;
+            font-size: 0.9rem;
+        }
+    `;
+    document.head.appendChild(style);
+}
+
+function attachSellerCardListeners() {
+    const sellerCards = document.querySelectorAll('.seller-card');
+    sellerCards.forEach(card => {
+        card.addEventListener('click', function(e) {
+            const sellerId = this.getAttribute('data-seller-id');
+            const sellerName = this.getAttribute('data-seller-name');
+            if (sellerId && sellerName) {
+                viewSellerProducts(sellerId, sellerName);
+            }
+        });
+    });
+}
+
+function addProductStyles() {
+    if (document.getElementById('productItemStyles')) return;
+    
+    const style = document.createElement('style');
+    style.id = 'productItemStyles';
+    style.textContent = `
+        .product-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .product-item:hover {
+            transform: translateY(-2px);
+        }
+        .product-image {
+            width: 100%;
+            height: 120px;
+            background: var(--secondary-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: #ccc;
+            overflow: hidden;
+        }
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .product-details {
+            padding: 12px;
+        }
+        .product-details h6 {
+            margin: 0 0 5px 0;
+            color: #E0E0E0;
+            font-weight: 600;
+        }
+        .product-desc {
+            color: #AAA;
+            font-size: 0.85rem;
+            margin: 5px 0;
+        }
+        .product-price {
+            color: #7EAEF2;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+        .product-stock {
+            color: #888;
+            font-size: 0.85rem;
+        }
+        .btn-order {
+            background: linear-gradient(135deg, #6AA1E2 0%, #7EAEF2 100%);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            flex: 1;
+            transition: all 0.3s;
+        }
+        .btn-order:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(124, 174, 242, 0.3);
+        }
+    `;
+    document.head.appendChild(style);
+}
+
+// Settings Button - Navigate to settings tab
+const settingsBtn = document.getElementById('settingsBtn');
+if (settingsBtn) {
+    settingsBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        switchTab(e, 'settings');
+    });
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', checkLogin);
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="theme.js"></script>
+</body>
+</html>

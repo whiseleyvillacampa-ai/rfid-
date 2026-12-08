@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - CPNHS Portal</title>
+    <!-- Prevent theme flash by applying theme immediately -->
+    <script>
+        (function() {
+            const DARK_THEME = 'dark';
+            
+            // Always use dark theme on login page
+            const theme = DARK_THEME;
+            
+            // Apply theme immediately to prevent flash
+            document.documentElement.setAttribute('data-theme', theme);
+            if (document.body) {
+                document.body.setAttribute('data-theme', theme);
+            }
+        })();
+    </script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="assets/theme-styles.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--secondary-bg-light, #f0f3f8);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        html[data-theme="dark"] body {
+            background: #1a1f2e;
+        }
+
+        .login-container {
+            background: transparent;
+            width: 100%;
+            max-width: 520px;
+            padding: 40px 30px;
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+            position: relative;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-form {
+            padding: 0;
+            text-align: center;
+        }
+
+        .form-step {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .form-step.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .lock-icon {
+            font-size: 4rem;
+            color: #6AA1E2;
+            margin-bottom: 30px;
+        }
+
+        .profile-section {
+            margin: 40px 0;
+            text-align: center;
+        }
+
+        .profile-picture {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto;
+            border-radius: 50%;
+            border: 5px solid white;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        html[data-theme="dark"] .profile-picture {
+            background: #3d4454;
+            border-color: #4a5262;
+        }
+
+        .profile-picture img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: block;
+            font-size: 0.95rem;
+        }
+
+        html[data-theme="dark"] .form-label {
+            color: #ffffff;
+        }
+
+        .form-control {
+            padding: 14px 18px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease, background-color 0.3s ease;
+            background: #f9f9f9;
+            color: #333;
+            width: 100%;
+            text-align: center;
+        }
+
+        html[data-theme="dark"] .form-control {
+            background: #3d4454;
+            border-color: #4a5262;
+            color: #ffffff;
+        }
+
+        .form-control::placeholder {
+            color: #999;
+            font-size: 0.95rem;
+        }
+
+        html[data-theme="dark"] .form-control::placeholder {
+            color: #999999;
+        }
+
+        .form-control:focus {
+            border-color: #6AA1E2;
+            background: white;
+            box-shadow: 0 0 10px rgba(106, 161, 226, 0.25);
+            outline: none;
+        }
+
+        html[data-theme="dark"] .form-control:focus {
+            background: #4a5262;
+            border-color: #7EAEF2;
+            box-shadow: 0 0 10px rgba(126, 174, 242, 0.25);
+        }
+
+        .btn-login, .btn-continue {
+            width: 100%;
+            padding: 14px 24px;
+            background: linear-gradient(135deg, #6AA1E2 0%, #7EAEF2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(106, 161, 226, 0.35);
+        }
+
+        .btn-login:hover, .btn-continue:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(106, 161, 226, 0.4);
+            color: white;
+            text-decoration: none;
+        }
+
+        .error-message {
+            color: #d32f2f;
+            background-color: #ffebee;
+            border: 1px solid #ef5350;
+            padding: 13px 16px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+            display: none;
+        }
+
+        html[data-theme="dark"] .error-message {
+            color: #ff6b6b;
+            background-color: #3d1f1f;
+            border-color: #c23030;
+        }
+
+        .error-message i {
+            margin-right: 8px;
+        }
+
+        .spinner {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .spinner-border {
+            color: #6AA1E2 !important;
+        }
+
+        .back-button {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2rem;
+            cursor: pointer;
+            color: #6AA1E2;
+            transition: color 0.3s ease, transform 0.3s ease;
+            background: none;
+            border: none;
+            padding: 0;
+        }
+
+        .back-button:hover {
+            color: #7EAEF2;
+            transform: translateX(-50%) scaleX(1.1);
+        }
+
+        .info-text {
+            text-align: center;
+            color: #666;
+            font-size: 0.85rem;
+            margin-top: 30px;
+            line-height: 1.6;
+        }
+
+        html[data-theme="dark"] .info-text {
+            color: #cccccc;
+        }
+
+        html[data-theme="dark"] .info-text strong {
+            color: #ffffff;
+        }
+
+        .student-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+            margin-top: 10px;
+        }
+
+        html[data-theme="dark"] .student-name {
+            color: #ffffff;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 20px;
+            }
+
+            .login-container {
+                padding: 30px 20px;
+            }
+
+            .login-form {
+                padding: 0;
+            }
+
+            .lock-icon {
+                font-size: 3rem;
+                margin-bottom: 20px;
+            }
+
+            .profile-section {
+                margin: 30px 0;
+            }
+
+            .profile-picture {
+                width: 100px;
+                height: 100px;
+                border-width: 4px;
+            }
+
+            .form-control {
+                padding: 12px 16px;
+                font-size: 0.95rem;
+            }
+
+            .btn-login, .btn-continue {
+                padding: 12px 20px;
+                font-size: 0.95rem;
+                margin-top: 15px;
+            }
+
+            .form-label {
+                font-size: 0.9rem;
+            }
+
+            .student-name {
+                font-size: 1rem;
+            }
+
+            .back-button {
+                bottom: 30px;
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-form">
+            <div id="errorMessage" class="error-message"></div>
+
+            <!-- Step 1: ID Input -->
+            <div id="step1" class="form-step active">
+                <div class="lock-icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                
+                <form id="idForm">
+                    <div class="form-group">
+                        <input type="text" class="form-control" id="userId" name="user_id" 
+                               placeholder="ID Number" required autofocus>
+                    </div>
+
+                    <button type="submit" class="btn-continue">
+                        <i class="fas fa-arrow-right"></i> Continue
+                    </button>
+                </form>
+            </div>
+
+            <!-- Step 2: Profile & Password -->
+            <div id="step2" class="form-step">
+                <div class="profile-section">
+                    <div class="profile-picture">
+                        <img id="profileImg" src="img/avatars/default-avatar.png" alt="Profile Picture">
+                    </div>
+                    <div class="student-name" id="studentName">Loading...</div>
+                </div>
+
+                <form id="loginForm">
+                    <div class="form-group">
+                        <input type="password" class="form-control" id="password" name="password" 
+                               placeholder="Password" required autofocus>
+                    </div>
+
+                    <button type="submit" class="btn-login">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                    <div class="spinner" id="loadingSpinner">
+                        <div class="spinner-border spinner-border-sm" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="info-text">
+                <p>Welcome to the CPNHS Portal</p>
+            </div>
+        </div>
+
+        <button class="back-button" id="backButton" style="display: none;">
+            <i class="fas fa-arrow-left"></i>
+        </button>
+    </div>
+
+    <script>
+        let currentUserId = '';
+
+        // Check if user is already logged in on server-side
+        async function checkServerSession() {
+            try {
+                const response = await fetch('session_check.php?action=validate', {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.valid && data.user_info) {
+                        const userInfo = data.user_info;
+                        if (userInfo.user_type === 'student') {
+                            sessionStorage.setItem('student_id', userInfo.student_id);
+                            sessionStorage.setItem('student_name', userInfo.student_name);
+                            sessionStorage.setItem('user_type', 'student');
+                            window.location.href = 'student_home.html';
+                        } else if (userInfo.user_type === 'teacher') {
+                            sessionStorage.setItem('teacher_id', userInfo.teacher_id);
+                            sessionStorage.setItem('teacher_name', userInfo.teacher_name);
+                            sessionStorage.setItem('teacher_is_admin', userInfo.teacher_is_admin || 0);
+                            sessionStorage.setItem('teacher_advisor_section', userInfo.teacher_advisor_section || '');
+                            sessionStorage.setItem('teacher_has_subject_assignment', userInfo.teacher_has_subject_assignment || 0);
+                            sessionStorage.setItem('user_type', 'teacher');
+                            window.location.href = 'teacher_home.html';
+                        } else if (userInfo.user_type === 'admin') {
+                            window.location.href = 'admin_panel.php';
+                        } else if (userInfo.user_type === 'seller') {
+                            window.location.href = 'seller_dashboard.php';
+                        }
+                    }
+                }
+            } catch (error) {
+                console.log('Session check error (expected on first visit):', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', checkServerSession);
+
+        // Handle Step 1: ID Input
+        document.getElementById('idForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const userId = document.getElementById('userId').value.trim();
+            const errorMessage = document.getElementById('errorMessage');
+
+            if (!userId) {
+                errorMessage.innerHTML = '<i class="fas fa-exclamation-circle"></i>Please enter your ID number';
+                errorMessage.style.display = 'block';
+                return;
+            }
+
+            errorMessage.style.display = 'none';
+            currentUserId = userId;
+
+            // Fetch user info to display profile picture and name
+            try {
+                const response = await fetch('api_get_student_info.php?student_id=' + encodeURIComponent(userId));
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('studentName').textContent = data.student_name || 'User';
+                    if (data.profile_picture) {
+                        document.getElementById('profileImg').src = data.profile_picture;
+                    }
+                } else {
+                    // Still proceed to next step, use default picture
+                    document.getElementById('studentName').textContent = userId;
+                }
+
+                // Move to step 2
+                toggleSteps();
+            } catch (error) {
+                console.error('Error fetching student info:', error);
+                document.getElementById('studentName').textContent = userId;
+                toggleSteps();
+            }
+        });
+
+        // Handle Step 2: Login
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const password = document.getElementById('password').value;
+            const errorMessage = document.getElementById('errorMessage');
+            const spinner = document.getElementById('loadingSpinner');
+
+            if (!password) {
+                errorMessage.innerHTML = '<i class="fas fa-exclamation-circle"></i>Please enter your password';
+                errorMessage.style.display = 'block';
+                return;
+            }
+
+            spinner.style.display = 'block';
+            errorMessage.style.display = 'none';
+
+            try {
+                const response = await fetch('login_api.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    credentials: 'include',
+                    body: 'action=unified_login&user_id=' + encodeURIComponent(currentUserId) + '&password=' + encodeURIComponent(password)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP Error: ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                if (data.success) {
+                    console.log('Login successful for user:', currentUserId, 'Type:', data.user_type);
+                    
+                    sessionStorage.setItem('user_type', data.user_type);
+                    sessionStorage.setItem('user_id', currentUserId);
+                    sessionStorage.setItem('user_name', data.name);
+
+                    if (data.user_type === 'student') {
+                        sessionStorage.setItem('student_id', data.user_id);
+                        sessionStorage.setItem('student_name', data.name);
+                        setTimeout(() => {
+                            window.location.href = 'student_home.html';
+                        }, 100);
+                    } else if (data.user_type === 'teacher') {
+                        sessionStorage.setItem('teacher_id', data.user_id);
+                        sessionStorage.setItem('teacher_name', data.name);
+                        sessionStorage.setItem('teacher_is_admin', data.is_admin || 0);
+                        sessionStorage.setItem('teacher_advisor_section', data.advisor_section || '');
+                        sessionStorage.setItem('teacher_has_subject_assignment', data.has_subject_assignment || 0);
+                        setTimeout(() => {
+                            window.location.href = 'teacher_home.html';
+                        }, 100);
+                    } else if (data.user_type === 'seller') {
+                        sessionStorage.setItem('seller_id', data.user_id);
+                        sessionStorage.setItem('seller_name', data.name);
+                        sessionStorage.setItem('store_name', data.name);
+                        setTimeout(() => {
+                            window.location.href = 'seller_dashboard.php';
+                        }, 100);
+                    } else if (data.user_type === 'admin') {
+                        sessionStorage.setItem('admin_id', data.admin_id || 1);
+                        fetch('admin_session.php', {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                            credentials: 'include',
+                            body: 'set_admin_session=true'
+                        }).then(() => {
+                            setTimeout(() => {
+                                window.location.href = 'admin_panel.php';
+                            }, 100);
+                        });
+                    }
+                } else {
+                    console.error('Login API returned success=false:', data);
+                    errorMessage.innerHTML = '<i class="fas fa-exclamation-circle"></i>' + (data.message || 'Login failed. Please try again.');
+                    errorMessage.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                errorMessage.innerHTML = '<i class="fas fa-exclamation-circle"></i>Connection error: ' + error.message;
+                errorMessage.style.display = 'block';
+            } finally {
+                spinner.style.display = 'none';
+            }
+        });
+
+        // Toggle between steps
+        function toggleSteps() {
+            document.getElementById('step1').classList.toggle('active');
+            document.getElementById('step2').classList.toggle('active');
+            document.getElementById('backButton').style.display = 
+                document.getElementById('step2').classList.contains('active') ? 'block' : 'none';
+            
+            if (document.getElementById('step2').classList.contains('active')) {
+                document.getElementById('password').focus();
+            }
+        }
+
+        // Back button functionality
+        document.getElementById('backButton').addEventListener('click', function() {
+            toggleSteps();
+            document.getElementById('userId').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('userId').focus();
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/theme.js"></script>
+</body>
+</html>
