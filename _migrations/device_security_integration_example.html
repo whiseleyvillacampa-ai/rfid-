@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Device Security Integration Example</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        h1, h2 {
+            color: #333;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            border-left: 4px solid;
+        }
+        
+        .alert-warning {
+            background-color: #fff3cd;
+            border-color: #ffc107;
+            color: #856404;
+        }
+        
+        .alert-danger {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        
+        .alert-info {
+            background-color: #d1ecf1;
+            border-color: #bee5eb;
+            color: #0c5460;
+        }
+        
+        .section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .code-block {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            margin-bottom: 15px;
+        }
+        
+        code {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #d63384;
+        }
+        
+        .button {
+            background: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .button:hover {
+            background: #0056b3;
+        }
+        
+        .button.danger {
+            background: #dc3545;
+        }
+        
+        .button.danger:hover {
+            background: #c82333;
+        }
+        
+        .device-list {
+            list-style: none;
+        }
+        
+        .device-item {
+            background: #f8f9fa;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            border-left: 3px solid #28a745;
+        }
+        
+        .device-item.inactive {
+            border-left-color: #6c757d;
+        }
+        
+        .device-info {
+            font-size: 13px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔒 Device Security Integration Examples</h1>
+        
+        <!-- Example 1: Login Alert -->
+        <div class="section">
+            <h2>Example 1: Login Alert</h2>
+            <p>Show alert when user logs in from device with other active accounts:</p>
+            
+            <div class="alert alert-warning">
+                ⚠️ <strong>Security Notice:</strong> We detected your account is also logged in from another device. 
+                If this wasn't you, <a href="#logout-other">log out other sessions</a>.
+            </div>
+            
+            <div class="code-block">
+                <code>// JavaScript after login</code><br>
+                <code>if (loginResponse.other_devices) {</code><br>
+                <code>&nbsp;&nbsp;showWarning('Multiple devices detected!');</code><br>
+                <code>}</code>
+            </div>
+            
+            <div class="code-block">
+                <code>&lt;script&gt;</code><br>
+                <code>// When user logs in successfully</code><br>
+                <code>login('user123', 'password').then(response =&gt; {</code><br>
+                <code>&nbsp;&nbsp;if (response.other_devices) {</code><br>
+                <code>&nbsp;&nbsp;&nbsp;&nbsp;$('#multiDeviceWarning').show();</code><br>
+                <code>&nbsp;&nbsp;}</code><br>
+                <code>});</code><br>
+                <code>&lt;/script&gt;</code>
+            </div>
+        </div>
+        
+        <!-- Example 2: Device Management Panel -->
+        <div class="section">
+            <h2>Example 2: Device Management Panel</h2>
+            <p>Allow users to see and manage active devices:</p>
+            
+            <h3>Your Active Devices</h3>
+            <ul class="device-list">
+                <li class="device-item">
+                    <strong>Current Device</strong>
+                    <div class="device-info">
+                        IP: 192.168.1.100 | Last Active: Just now
+                    </div>
+                </li>
+                <li class="device-item inactive">
+                    <strong>Phone (iPhone 12)</strong>
+                    <div class="device-info">
+                        IP: 203.45.67.89 | Last Active: 2 hours ago
+                    </div>
+                </li>
+                <li class="device-item inactive">
+                    <strong>Tablet</strong>
+                    <div class="device-info">
+                        IP: 210.12.34.56 | Last Active: 3 days ago
+                    </div>
+                </li>
+            </ul>
+            
+            <div class="code-block">
+                <code>// Fetch user's devices</code><br>
+                <code>fetch('device_check_api.php?action=get_user_devices&user_id=' + userId)</code><br>
+                <code>&nbsp;&nbsp;.then(r =&gt; r.json())</code><br>
+                <code>&nbsp;&nbsp;.then(data =&gt; {</code><br>
+                <code>&nbsp;&nbsp;&nbsp;&nbsp;data.devices.forEach(device =&gt; {</code><br>
+                <code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(device.ip_address);</code><br>
+                <code>&nbsp;&nbsp;&nbsp;&nbsp;});</code><br>
+                <code>&nbsp;&nbsp;});</code>
+            </div>
+        </div>
+        
+        <!-- Example 3: Suspicious Activity Alert -->
+        <div class="section">
+            <h2>Example 3: Suspicious Activity Detection</h2>
+            <p>Alert user if account was accessed from multiple devices quickly:</p>
+            
+            <div class="alert alert-danger">
+                🚨 <strong>Suspicious Activity Detected!</strong><br>
+                Your account was accessed from 2 different locations within 15 minutes:
+                <ul style="margin-top: 10px; margin-left: 20px;">
+                    <li>Location 1: 192.168.1.100 - 15:30</li>
+                    <li>Location 2: 210.12.34.56 - 15:40</li>
+                </ul>
+                <button class="button danger" style="margin-top: 10px;">Log Out All Devices</button>
+            </div>
+            
+            <div class="code-block">
+                <code>// Check for suspicious activity on every page load</code><br>
+                <code>fetch('device_check_api.php?action=check_suspicious_activity&user_id=' + userId + '&time_window=15')</code><br>
+                <code>&nbsp;&nbsp;.then(r =&gt; r.json())</code><br>
+                <code>&nbsp;&nbsp;.then(data =&gt; {</code><br>
+                <code>&nbsp;&nbsp;&nbsp;&nbsp;if (data.is_suspicious) {</code><br>
+                <code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;alert('Suspicious activity detected!');</code><br>
+                <code>&nbsp;&nbsp;&nbsp;&nbsp;}</code><br>
+                <code>&nbsp;&nbsp;});</code>
+            </div>
+        </div>
+        
+        <!-- Example 4: Duplicate Login Prevention -->
+        <div class="section">
+            <h2>Example 4: Duplicate Login Prevention</h2>
+            <p>Prevent user from logging in if already logged in elsewhere:</p>
+            
+            <div class="alert alert-info">
+                ℹ️ <strong>Info:</strong> Your account is already logged in from another device. 
+                Would you like to log out the other session and continue here?
+            </div>
+            
+            <button class="button">Continue on This Device</button>
+            <button class="button" style="background: #6c757d;">Cancel</button>
+            
+            <div class="code-block">
+                <code>// After successful login, check for conflicts</code><br>
+                <code>if (response.other_devices) {</code><br>
+                <code>&nbsp;&nbsp;showDialog(</code><br>
+                <code>&nbsp;&nbsp;&nbsp;&nbsp;'Already logged in on another device',</code><br>
+                <code>&nbsp;&nbsp;&nbsp;&nbsp;'Login here anyway?'</code><br>
+                <code>&nbsp;&nbsp;);</code><br>
+                <code>}</code>
+            </div>
+        </div>
+        
+        <!-- Example 5: Admin Dashboard -->
+        <div class="section">
+            <h2>Example 5: Admin Dashboard - Session Summary</h2>
+            <p>Display system-wide device session statistics:</p>
+            
+            <table>
+                <tr>
+                    <th>Metric</th>
+                    <th>Value</th>
+                </tr>
+                <tr>
+                    <td>Total Active Users</td>
+                    <td>245</td>
+                </tr>
+                <tr>
+                    <td>Total Devices</td>
+                    <td>312</td>
+                </tr>
+                <tr>
+                    <td>Active Devices (Last Hour)</td>
+                    <td>45</td>
+                </tr>
+                <tr>
+                    <td>Total Sessions</td>
+                    <td>287</td>
+                </tr>
+            </table>
+            
+            <div class="code-block">
+                <code>// Admin gets session summary</code><br>
+                <code>fetch('device_check_api.php?action=get_session_summary')</code><br>
+                <code>&nbsp;&nbsp;.then(r =&gt; r.json())</code><br>
+                <code>&nbsp;&nbsp;.then(data =&gt; {</code><br>
+                <code>&nbsp;&nbsp;&nbsp;&nbsp;document.getElementById('totalUsers').innerText = data.summary.total_users;</code><br>
+                <code>&nbsp;&nbsp;&nbsp;&nbsp;document.getElementById('totalDevices').innerText = data.summary.total_devices;</code><br>
+                <code>&nbsp;&nbsp;});</code>
+            </div>
+        </div>
+        
+        <!-- Example 6: Session Keep-Alive -->
+        <div class="section">
+            <h2>Example 6: Session Keep-Alive</h2>
+            <p>Update device session activity periodically:</p>
+            
+            <div class="code-block">
+                <code>&lt;script&gt;</code><br>
+                <code>// Keep session alive - update every 5 minutes</code><br>
+                <code>setInterval(() =&gt; {</code><br>
+                <code>&nbsp;&nbsp;fetch('device_check_api.php?action=update_activity', {</code><br>
+                <code>&nbsp;&nbsp;&nbsp;&nbsp;method: 'POST'</code><br>
+                <code>&nbsp;&nbsp;});</code><br>
+                <code>}, 5 * 60 * 1000);</code><br>
+                <code>&lt;/script&gt;</code>
+            </div>
+        </div>
+        
+        <!-- Example 7: Manual Logout -->
+        <div class="section">
+            <h2>Example 7: Force Logout Device (Admin)</h2>
+            <p>Admin force-logouts a suspicious device:</p>
+            
+            <div class="code-block">
+                <code>// Admin force-logout device</code><br>
+                <code>async function forceLogout(deviceFingerprint) {</code><br>
+                <code>&nbsp;&nbsp;const response = await fetch('device_check_api.php?action=force_logout_device', {</code><br>
+                <code>&nbsp;&nbsp;&nbsp;&nbsp;method: 'POST',</code><br>
+                <code>&nbsp;&nbsp;&nbsp;&nbsp;body: new FormData({</code><br>
+                <code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;device_fingerprint: deviceFingerprint</code><br>
+                <code>&nbsp;&nbsp;&nbsp;&nbsp;})</code><br>
+                <code>&nbsp;&nbsp;});</code><br>
+                <code>&nbsp;&nbsp;const data = await response.json();</code><br>
+                <code>&nbsp;&nbsp;alert(data.sessions_terminated + ' sessions terminated');</code><br>
+                <code>}</code>
+            </div>
+        </div>
+        
+        <!-- Quick Implementation Checklist -->
+        <div class="section">
+            <h2>✅ Implementation Checklist</h2>
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 4px;">
+                <input type="checkbox" id="check1" checked>
+                <label for="check1">Device security functions added to device_security.php ✓</label><br><br>
+                
+                <input type="checkbox" id="check2" checked>
+                <label for="check2">device_check_api.php endpoint created ✓</label><br><br>
+                
+                <input type="checkbox" id="check3" checked>
+                <label for="check3">Login APIs updated with device logging ✓</label><br><br>
+                
+                <input type="checkbox" id="check4">
+                <label for="check4">Add warning UI to login response handler</label><br><br>
+                
+                <input type="checkbox" id="check5">
+                <label for="check5">Integrate device management panel in user settings</label><br><br>
+                
+                <input type="checkbox" id="check6">
+                <label for="check6">Setup daily cron job for session cleanup</label><br><br>
+                
+                <input type="checkbox" id="check7">
+                <label for="check7">Add admin dashboard widget for session monitoring</label><br><br>
+                
+                <input type="checkbox" id="check8">
+                <label for="check8">Test on multiple devices/IPs</label><br><br>
+                
+                <input type="checkbox" id="check9">
+                <label for="check9">Document in user guide (if needed)</label>
+            </div>
+        </div>
+        
+        <!-- Recommended Cron Job -->
+        <div class="section">
+            <h2>⏰ Recommended Cron Job Setup</h2>
+            <p>Add this to clean up inactive sessions daily:</p>
+            
+            <div class="code-block">
+                <code># Run daily at 2 AM to clean up sessions inactive > 24 hours</code><br>
+                <code>0 2 * * * php /path/to/cleanup_sessions.php</code>
+            </div>
+            
+            <p>Create <code>cleanup_sessions.php</code>:</p>
+            
+            <div class="code-block">
+                <code>&lt;?php</code><br>
+                <code>require 'db.php';</code><br>
+                <code>require 'device_security.php';</code><br>
+                <code>$cleaned = cleanupOldSessions($conn, 24);</code><br>
+                <code>error_log("Cleaned up $cleaned old sessions");</code><br>
+                <code>?&gt;</code>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Enable checkboxes to be interactive
+        document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+            cb.addEventListener('change', function() {
+                localStorage.setItem('checklist_' + this.id, this.checked);
+            });
+            
+            // Restore state
+            this.checked = localStorage.getItem('checklist_' + cb.id) === 'true' || cb.checked;
+        });
+    </script>
+</body>
+</html>
